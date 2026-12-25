@@ -25,10 +25,12 @@ Stored in [`little-words/`](little-words/) with 283 picture assets in [`little-w
 
 ### 🦔 Mini Path-Clearing Maze
 Stored in [`path-maze/`](path-maze/) as a single self-contained page — no external images or sound files needed.
-- **9 Hand-Crafted, Solver-Verified Levels:**
-  - **Easy (Levels 1–3, 4×4):** Tap boulders and crates to push them into empty grass pockets.
-  - **Medium (Levels 4–6, 5×5):** Slide horizontal and vertical wooden logs with clear arrow hints in order.
-  - **Hard (Levels 7–9, 5×5):** Spin rotatable straight and corner bridges over the stream (plus obstacles!) to reach the berry/star.
+- **100 Unique, Solver-Verified Levels (Ages 3–8, 5 Worlds × 20 Levels):**
+  - **🌱 World 1 — Sunny Meadow (1–20, Age 3–4, 4×4–5×5):** Tap boulders and crates to push them into empty grass pockets.
+  - **🪵 World 2 — Whispering Woods (21–40, Age 4–5, 5×5–6×6):** Slide horizontal and vertical wooden logs with arrow hints (including sequential cross-log gates).
+  - **🌊 World 3 — Sparkling Creek (41–60, Age 5–6, 5×5–6×6):** Spin rotatable straight and corner bridges over the blue stream.
+  - **🌻 World 4 — Forest Crossroads (61–80, Age 6–7, 6×6):** Combines pushables, sliding logs, and rotatable bridges.
+  - **⭐ World 5 — Starlight Adventure (81–100, Age 7–8, 6×6–7×7):** Larger master puzzles culminating in the **Level 100 Grand Finale** (`🏆`).
 - **Safe Failure & Gentle Sounds:** Pressing **Go! ▶️** when blocked plays a gentle boing, shakes, and steps back so kids can adjust and try again.
 - **Seamless Menu Return:** Includes **← Back to Menu** and works both on GitHub Pages and inside standalone previews.
 

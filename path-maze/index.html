@@ -160,56 +160,126 @@
       background: var(--surface-soft);
       border: 2px solid rgba(255, 255, 255, 0.95);
       border-radius: 22px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       box-shadow: 0 6px 18px rgba(43, 58, 46, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .world-tabs {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .tier-group {
+    .world-tab {
+      border: 2px solid rgba(43, 58, 46, 0.08);
+      background: #f5f9f2;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 7px;
-      border-radius: 16px;
-      background: rgba(43, 58, 46, 0.04);
+      box-shadow: 0 2px 0 rgba(43, 58, 46, 0.08);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
     }
 
-    .tier-badge {
-      font-size: 0.72rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 3px 7px;
-      border-radius: 999px;
+    .world-tab.is-active {
       color: #ffffff;
-      margin-right: 2px;
+      border-color: transparent;
+      transform: translateY(-1px);
     }
 
-    .tier-badge--easy { background: #38b000; }
-    .tier-badge--medium { background: #f08c00; }
-    .tier-badge--hard { background: #7950f2; }
+    .world-tab--1.is-active { background: #38b000; box-shadow: 0 3px 0 #257a00; }
+    .world-tab--2.is-active { background: #f08c00; box-shadow: 0 3px 0 #c96f00; }
+    .world-tab--3.is-active { background: #228be6; box-shadow: 0 3px 0 #1864ab; }
+    .world-tab--4.is-active { background: #7950f2; box-shadow: 0 3px 0 #5f3dc4; }
+    .world-tab--5.is-active { background: #e64980; box-shadow: 0 3px 0 #a61e4d; }
+
+    .world-progress {
+      opacity: 0.85;
+      font-size: 0.72rem;
+    }
+
+    .level-grid-row {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (max-width: 520px) {
+      .level-grid-row {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
 
     .lvl-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
+      width: 100%;
+      height: 30px;
+      border-radius: 10px;
       border: 2px solid rgba(43, 58, 46, 0.1);
       background: #ffffff;
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.82rem;
       font-weight: 900;
       cursor: pointer;
       display: grid;
       place-items: center;
       position: relative;
-      box-shadow: 0 3px 0 rgba(43, 58, 46, 0.1);
+      box-shadow: 0 2px 0 rgba(43, 58, 46, 0.1);
       transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
       touch-action: manipulation;
+    }
+
+    /* Scale pieces nicely for 6x6 and 7x7 boards */
+    .board--6 .tree-emoji,
+    .board--6 .goal-emoji,
+    .board--6 .pushable-emoji { font-size: clamp(22px, 6.2vw, 38px); }
+    .board--6 .hedgehog-inner { font-size: clamp(24px, 6.8vw, 42px); }
+    .board--6 .log-icon { font-size: clamp(18px, 4.8vw, 28px); }
+    .board--6 .log-arrow { font-size: clamp(11px, 2.8vw, 17px); }
+    .board--6 .push-arrow { width: 18px; height: 18px; font-size: 12px; }
+    .board--6 .bridge-spin-badge { width: 17px; height: 17px; font-size: 10px; }
+
+    .board--7 .tree-emoji,
+    .board--7 .goal-emoji,
+    .board--7 .pushable-emoji { font-size: clamp(19px, 5.2vw, 32px); }
+    .board--7 .hedgehog-inner { font-size: clamp(21px, 5.6vw, 35px); }
+    .board--7 .log-icon { font-size: clamp(16px, 4.1vw, 24px); }
+    .board--7 .log-arrow { font-size: clamp(10px, 2.3vw, 14px); }
+    .board--7 .push-arrow { width: 16px; height: 16px; font-size: 11px; }
+    .board--7 .bridge-spin-badge { width: 15px; height: 15px; font-size: 9px; }
+
+    .nav-mini-btn {
+      border: 2px solid rgba(43, 58, 46, 0.1);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 rgba(43, 58, 46, 0.1);
+      touch-action: manipulation;
+    }
+
+    .nav-mini-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(43, 58, 46, 0.1);
     }
 
     .lvl-btn:active {
@@ -262,7 +332,7 @@
       border-radius: 30px;
       padding: 12px;
       box-shadow: 0 10px 0 #376628, 0 18px 34px rgba(43, 58, 46, 0.16);
-      width: min(100%, 450px, 56vh);
+      width: min(100%, 440px, 46vh);
       margin: 0 auto;
       position: relative;
     }
@@ -836,6 +906,7 @@
     </div>
 
     <div class="controls-bar">
+      <button id="btn-prev-level" class="nav-mini-btn" type="button" aria-label="Previous Level" title="Previous Level">◀</button>
       <button id="btn-go" class="go-btn" type="button">
         <span>Go!</span>
         <span aria-hidden="true">▶️</span>
@@ -844,6 +915,7 @@
         <span aria-hidden="true">🔄</span>
         <span>Reset</span>
       </button>
+      <button id="btn-next-quick" class="nav-mini-btn" type="button" aria-label="Next Level" title="Next Level">▶</button>
     </div>
   </main>
 
@@ -886,253 +958,7 @@
        - Medium (4–6, 5×5): Sliding wooden logs (h or v, length 2)
        - Hard (7–9, 5×5): Rotatable bridges + obstacles
        ===================================================================== */
-    const LEVELS = [
-      // -------- EASY (4×4) --------
-      {
-        id: 1,
-        tier: "easy",
-        tierLabel: "Easy",
-        name: "Sunny Path",
-        size: 4,
-        start: [1, 0],
-        goal: [1, 3],
-        goalEmoji: "🍓",
-        hintIcons: "🪨 → ⬜",
-        hintText: "Tap the boulder & crate to clear the path!",
-        trees: [
-          [0, 0], [0, 2], [0, 3],
-          [2, 0], [2, 1], [2, 3],
-          [3, 0], [3, 1], [3, 2], [3, 3]
-        ],
-        pathHint: [[1, 0], [1, 1], [1, 2], [1, 3]],
-        pushables: [
-          { r: 1, c: 1, emoji: "🪨" },
-          { r: 1, c: 2, emoji: "📦" }
-        ],
-        logs: [],
-        bridges: []
-      },
-      {
-        id: 2,
-        tier: "easy",
-        tierLabel: "Easy",
-        name: "Berry Bend",
-        size: 4,
-        start: [0, 0],
-        goal: [3, 3],
-        goalEmoji: "🍓",
-        hintIcons: "📦 → ⬜",
-        hintText: "Push both obstacles into the grass!",
-        trees: [
-          [1, 0], [1, 1],
-          [2, 0], [2, 3],
-          [3, 0], [3, 1]
-        ],
-        pathHint: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2], [3, 3]],
-        pushables: [
-          { r: 1, c: 2, emoji: "🪨" },
-          { r: 2, c: 2, emoji: "📦" }
-        ],
-        logs: [],
-        bridges: []
-      },
-      {
-        id: 3,
-        tier: "easy",
-        tierLabel: "Easy",
-        name: "Meadow Trio",
-        size: 4,
-        start: [3, 0],
-        goal: [0, 3],
-        goalEmoji: "⭐",
-        hintIcons: "🪨 📦 → ⬜",
-        hintText: "Clear all 3 spots to reach the star!",
-        trees: [
-          [0, 0],
-          [1, 0], [1, 3],
-          [3, 2], [3, 3]
-        ],
-        pathHint: [[3, 0], [3, 1], [2, 1], [2, 2], [1, 2], [0, 2], [0, 3]],
-        pushables: [
-          { r: 2, c: 1, emoji: "🪨" },
-          { r: 2, c: 2, emoji: "📦" },
-          { r: 0, c: 2, emoji: "🪨" }
-        ],
-        logs: [],
-        bridges: []
-      },
-
-      // -------- MEDIUM (5×5 Sliding Logs) --------
-      {
-        id: 4,
-        tier: "medium",
-        tierLabel: "Medium",
-        name: "Log Gate",
-        size: 5,
-        start: [2, 0],
-        goal: [2, 4],
-        goalEmoji: "🍓",
-        hintIcons: "🪵 ↔ ↕",
-        hintText: "Slide the top log right, then slide the vertical log up!",
-        trees: [
-          [0, 0], [0, 2], [0, 3], [0, 4],
-          [1, 0], [1, 4],
-          [3, 0], [3, 4],
-          [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]
-        ],
-        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
-        pushables: [],
-        logs: [
-          { r: 2, c: 1, len: 2, orient: "v" },
-          { r: 1, c: 1, len: 2, orient: "h" }
-        ],
-        bridges: []
-      },
-      {
-        id: 5,
-        tier: "medium",
-        tierLabel: "Medium",
-        name: "Timber Crossing",
-        size: 5,
-        start: [2, 0],
-        goal: [2, 4],
-        goalEmoji: "🍓",
-        hintIcons: "🪵 ↔ ↕",
-        hintText: "Move one log to make room for another!",
-        trees: [
-          [0, 0], [0, 2], [0, 3], [0, 4],
-          [1, 0], [1, 4],
-          [3, 0], [3, 4],
-          [4, 0], [4, 1], [4, 2], [4, 4]
-        ],
-        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
-        pushables: [],
-        logs: [
-          { r: 2, c: 1, len: 2, orient: "v" },
-          { r: 1, c: 1, len: 2, orient: "h" },
-          { r: 2, c: 3, len: 2, orient: "v" }
-        ],
-        bridges: []
-      },
-      {
-        id: 6,
-        tier: "medium",
-        tierLabel: "Medium",
-        name: "Cozy Log Jam",
-        size: 5,
-        start: [2, 0],
-        goal: [2, 4],
-        goalEmoji: "⭐",
-        hintIcons: "🪵 ↔ ↕",
-        hintText: "Slide the logs in order to open both gates!",
-        trees: [
-          [0, 0], [0, 2], [0, 3], [0, 4],
-          [1, 0], [1, 4],
-          [3, 0], [3, 4],
-          [4, 0], [4, 4]
-        ],
-        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
-        pushables: [],
-        logs: [
-          { r: 2, c: 1, len: 2, orient: "v" },
-          { r: 1, c: 1, len: 2, orient: "h" },
-          { r: 2, c: 3, len: 2, orient: "v" },
-          { r: 4, c: 2, len: 2, orient: "h" }
-        ],
-        bridges: []
-      },
-
-      // -------- HARD (5×5 Rotatable Bridges + Obstacles) --------
-      {
-        id: 7,
-        tier: "hard",
-        tierLabel: "Hard",
-        name: "Creek Crossing",
-        size: 5,
-        start: [2, 0],
-        goal: [2, 4],
-        goalEmoji: "🍓",
-        hintIcons: "🌉 🔄",
-        hintText: "Tap each bridge to spin it and connect the road!",
-        trees: [
-          [0, 0], [0, 1], [0, 2], [0, 3], [0, 4],
-          [1, 0], [1, 1], [1, 4],
-          [3, 0], [3, 1], [3, 2], [3, 3], [3, 4],
-          [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]
-        ],
-        pathHint: [[2, 0], [2, 1], [2, 2], [1, 2], [1, 3], [2, 3], [2, 4]],
-        pushables: [],
-        logs: [],
-        bridges: [
-          { r: 2, c: 2, type: "corner", rot: 0 },   // needs rot 3 (W+N)
-          { r: 1, c: 2, type: "corner", rot: 3 },   // needs rot 1 (E+S)
-          { r: 1, c: 3, type: "corner", rot: 0 },   // needs rot 2 (S+W)
-          { r: 2, c: 3, type: "corner", rot: 1 }    // needs rot 0 (N+E)
-        ]
-      },
-      {
-        id: 8,
-        tier: "hard",
-        tierLabel: "Hard",
-        name: "Bridge & Log",
-        size: 5,
-        start: [3, 0],
-        goal: [1, 4],
-        goalEmoji: "⭐",
-        hintIcons: "📦 🪵 🌉",
-        hintText: "Clear the crate, slide the log & spin bridges!",
-        trees: [
-          [0, 0], [0, 1], [0, 3], [0, 4],
-          [1, 0], [1, 1],
-          [2, 0], [2, 1], [2, 4],
-          [3, 4],
-          [4, 0], [4, 3], [4, 4]
-        ],
-        pathHint: [[3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [1, 4]],
-        pushables: [
-          { r: 3, c: 1, emoji: "📦" }
-        ],
-        logs: [
-          { r: 2, c: 2, len: 2, orient: "v" }
-        ],
-        bridges: [
-          { r: 3, c: 3, type: "corner", rot: 0 },   // needs rot 3 (W+N)
-          { r: 2, c: 3, type: "straight", rot: 1 }, // needs rot 0 (N+S)
-          { r: 1, c: 3, type: "corner", rot: 2 }    // needs rot 1 (E+S)
-        ]
-      },
-      {
-        id: 9,
-        tier: "hard",
-        tierLabel: "Hard",
-        name: "Starlight Stream",
-        size: 5,
-        start: [4, 0],
-        goal: [0, 4],
-        goalEmoji: "⭐",
-        hintIcons: "🪨 🪵 🌉",
-        hintText: "Clear the meadow & spin all bridges!",
-        trees: [
-          [0, 0], [0, 1],
-          [1, 0], [1, 4],
-          [2, 0], [2, 4],
-          [3, 3], [3, 4],
-          [4, 2], [4, 3], [4, 4]
-        ],
-        pathHint: [[4, 0], [4, 1], [3, 1], [2, 1], [2, 2], [2, 3], [1, 3], [0, 3], [0, 4]],
-        pushables: [
-          { r: 3, c: 1, emoji: "🪨" }
-        ],
-        logs: [
-          { r: 1, c: 2, len: 2, orient: "v" }
-        ],
-        bridges: [
-          { r: 2, c: 1, type: "corner", rot: 3 },   // needs rot 1 (E+S)
-          { r: 2, c: 3, type: "corner", rot: 0 },   // needs rot 3 (W+N)
-          { r: 1, c: 3, type: "straight", rot: 1 }  // needs rot 0 (N+S)
-        ]
-      }
-    ];
+    const LEVELS = [{"id":1,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Sunny Step","size":4,"start":[2,0],"goal":[3,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[2,2],[2,3]],"pathHint":[[2,0],[3,0],[3,1],[3,2],[3,3]],"pushables":[{"r":3,"c":1,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":2,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Berry Peek","size":4,"start":[1,0],"goal":[2,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,3],[3,0],[3,1],[3,2],[3,3]],"pathHint":[[1,0],[2,0],[2,1],[2,2],[2,3]],"pushables":[{"r":2,"c":1,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":3,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Grass Hop","size":4,"start":[2,0],"goal":[3,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[3,0],[3,1],[3,2]],"pathHint":[[2,0],[2,1],[2,2],[2,3],[3,3]],"pushables":[{"r":2,"c":3,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":4,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Clover Trail","size":4,"start":[0,0],"goal":[3,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[1,0],[1,2],[2,0],[2,1],[3,0],[3,1],[3,2]],"pathHint":[[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3]],"pushables":[{"r":0,"c":1,"emoji":"🪨"},{"r":2,"c":3,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":5,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Pebble Pop","size":4,"start":[2,0],"goal":[3,3],"goalEmoji":"⭐","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[2,1],[3,0],[3,1],[3,2]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3]],"pushables":[{"r":2,"c":3,"emoji":"📦"},{"r":1,"c":3,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":6,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Daisy Bend","size":4,"start":[3,0],"goal":[1,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[1,1],[2,2],[2,3],[3,1],[3,2],[3,3]],"pathHint":[[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[1,3]],"pushables":[{"r":2,"c":0,"emoji":"🪨"},{"r":0,"c":2,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":7,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Crate Corner","size":4,"start":[2,0],"goal":[2,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,2],[1,3],[3,0]],"pathHint":[[2,0],[2,1],[3,1],[3,2],[3,3],[2,3]],"pushables":[{"r":3,"c":2,"emoji":"📦"},{"r":2,"c":1,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":8,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Mossy Turn","size":4,"start":[2,0],"goal":[3,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,2],[0,3],[2,1],[3,0],[3,1],[3,2]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[2,2],[2,3],[3,3]],"pushables":[{"r":1,"c":2,"emoji":"🪨"},{"r":1,"c":1,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":9,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Acorn Alley","size":4,"start":[0,0],"goal":[3,3],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,1],[0,2],[2,1],[3,0],[3,1],[3,2]],"pathHint":[[0,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3]],"pushables":[{"r":2,"c":3,"emoji":"📦"},{"r":1,"c":0,"emoji":"🪨"},{"r":1,"c":3,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":10,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Buttercup Lane","size":4,"start":[1,0],"goal":[1,3],"goalEmoji":"⭐","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,2],[0,3],[1,2],[2,0]],"pathHint":[[1,0],[1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[1,3]],"pushables":[{"r":1,"c":1,"emoji":"🪨"},{"r":3,"c":1,"emoji":"📦"},{"r":2,"c":3,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":11,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Meadow Twin","size":5,"start":[2,0],"goal":[4,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,4]],"pathHint":[[2,0],[3,0],[4,0],[4,1],[4,2],[4,3],[4,4]],"pushables":[{"r":4,"c":3,"emoji":"📦"},{"r":3,"c":0,"emoji":"🪨"},{"r":4,"c":2,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":12,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Garden Gate","size":5,"start":[4,0],"goal":[4,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[3,0],[4,3]],"pathHint":[[4,0],[4,1],[4,2],[3,2],[2,2],[2,3],[2,4],[3,4],[4,4]],"pushables":[{"r":2,"c":3,"emoji":"🪨"},{"r":3,"c":2,"emoji":"📦"},{"r":2,"c":2,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":13,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Puddle Skip","size":5,"start":[2,0],"goal":[0,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[1,0],[1,4],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[0,4]],"pushables":[{"r":1,"c":1,"emoji":"📦"},{"r":0,"c":3,"emoji":"🪨"},{"r":0,"c":1,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":14,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Honey Path","size":5,"start":[4,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,3],[0,4],[1,0],[1,1],[3,2],[3,3],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[4,0],[3,0],[3,1],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4],[3,4]],"pushables":[{"r":2,"c":2,"emoji":"🪨"},{"r":1,"c":2,"emoji":"📦"},{"r":3,"c":0,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":15,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Tulip Twist","size":5,"start":[0,0],"goal":[0,4],"goalEmoji":"⭐","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,3],[1,0],[2,0],[2,1],[3,0],[3,1],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[2,4],[1,4],[0,4]],"pushables":[{"r":0,"c":1,"emoji":"📦"},{"r":2,"c":4,"emoji":"🪨"},{"r":1,"c":4,"emoji":"📦"},{"r":2,"c":3,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":16,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Breeze Run","size":5,"start":[2,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,3],[0,4],[1,3],[3,0],[3,1],[4,0],[4,1]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4]],"pushables":[{"r":1,"c":2,"emoji":"🪨"},{"r":4,"c":3,"emoji":"📦"},{"r":1,"c":1,"emoji":"🪨"},{"r":2,"c":2,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":17,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Berry Trio","size":5,"start":[0,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,4],[1,0],[1,1],[1,3],[2,3],[3,0],[4,0]],"pathHint":[[0,0],[0,1],[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[1,4]],"pushables":[{"r":4,"c":3,"emoji":"📦"},{"r":4,"c":2,"emoji":"🪨"},{"r":2,"c":1,"emoji":"📦"},{"r":0,"c":2,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":18,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Sprout Zigzag","size":5,"start":[3,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,2],[0,3],[0,4],[1,4],[2,2],[3,1],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[3,0],[2,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,4]],"pushables":[{"r":2,"c":3,"emoji":"🪨"},{"r":1,"c":0,"emoji":"📦"},{"r":2,"c":0,"emoji":"🪨"},{"r":1,"c":1,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":19,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Sunshine Loop","size":5,"start":[2,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,3],[0,4],[1,0],[1,1],[3,3],[4,1],[4,3],[4,4]],"pathHint":[[2,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[1,4],[2,4],[3,4]],"pushables":[{"r":1,"c":2,"emoji":"📦"},{"r":2,"c":4,"emoji":"🪨"},{"r":3,"c":0,"emoji":"📦"},{"r":2,"c":2,"emoji":"🪨"},{"r":3,"c":2,"emoji":"📦"}],"logs":[],"bridges":[]},{"id":20,"worldId":1,"tier":"easy","tierLabel":"Age 3–4","name":"Meadow Crown","size":5,"start":[3,0],"goal":[4,4],"goalEmoji":"⭐","hintIcons":"🪨","hintText":"Tap boulders & crates to clear the path!","trees":[[0,0],[0,1],[0,2],[1,0],[1,1],[2,0],[2,3],[4,0],[4,2],[4,3]],"pathHint":[[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4]],"pushables":[{"r":2,"c":2,"emoji":"🪨"},{"r":3,"c":1,"emoji":"📦"},{"r":1,"c":4,"emoji":"🪨"},{"r":3,"c":2,"emoji":"📦"},{"r":1,"c":3,"emoji":"🪨"}],"logs":[],"bridges":[]},{"id":21,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"First Timber","size":5,"start":[0,0],"goal":[0,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,2],[0,3],[1,3],[2,0],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[1,0],[1,1],[1,2],[2,2],[2,3],[2,4],[1,4],[0,4]],"pushables":[],"logs":[{"r":0,"c":1,"len":2,"orient":"v"}],"bridges":[]},{"id":22,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Bark Slide","size":5,"start":[4,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,2],[2,4],[3,0],[3,1],[4,4]],"pathHint":[[4,0],[4,1],[4,2],[3,2],[3,3],[3,4]],"pushables":[],"logs":[{"r":3,"c":3,"len":2,"orient":"v"}],"bridges":[]},{"id":23,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Cedar Gap","size":5,"start":[0,0],"goal":[2,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,2],[0,4],[1,0],[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[0,1],[1,1],[1,2],[1,3],[1,4],[2,4]],"pushables":[],"logs":[{"r":0,"c":3,"len":2,"orient":"v"}],"bridges":[]},{"id":24,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Pine Shift","size":5,"start":[4,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,0],[3,3],[4,2],[4,3],[4,4]],"pathHint":[[4,0],[3,0],[3,1],[3,2],[2,2],[2,3],[2,4],[3,4]],"pushables":[],"logs":[{"r":3,"c":1,"len":2,"orient":"v"}],"bridges":[]},{"id":25,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Oak Nudger","size":5,"start":[3,0],"goal":[0,4],"goalEmoji":"⭐","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,3],[2,0],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4]],"pathHint":[[3,0],[3,1],[2,1],[2,2],[2,3],[2,4],[1,4],[0,4]],"pushables":[],"logs":[{"r":1,"c":2,"len":2,"orient":"v"}],"bridges":[]},{"id":26,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Twig Gate","size":5,"start":[4,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,4],[1,0],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[4,0],[3,0],[2,0],[2,1],[1,1],[1,2],[1,3],[1,4]],"pushables":[],"logs":[{"r":0,"c":3,"len":2,"orient":"v"}],"bridges":[]},{"id":27,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Log Bridge","size":5,"start":[0,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,1],[0,2],[0,3],[0,4],[1,3],[1,4],[2,0],[3,3],[4,0],[4,1],[4,3],[4,4]],"pathHint":[[0,0],[1,0],[1,1],[2,1],[2,2],[2,3],[2,4],[3,4]],"pushables":[],"logs":[{"r":1,"c":2,"len":2,"orient":"v"},{"r":3,"c":1,"len":2,"orient":"h"}],"bridges":[]},{"id":28,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Birch Bend","size":5,"start":[1,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[1,3],[2,0],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[1,4]],"pushables":[],"logs":[{"r":0,"c":1,"len":2,"orient":"v"},{"r":2,"c":1,"len":2,"orient":"h"}],"bridges":[]},{"id":29,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Maple Alley","size":5,"start":[0,0],"goal":[2,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,1],[0,2],[0,4],[1,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[2,4]],"pushables":[],"logs":[{"r":2,"c":3,"len":2,"orient":"v"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":30,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Forest Door","size":5,"start":[4,0],"goal":[4,4],"goalEmoji":"⭐","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[3,0],[3,4]],"pathHint":[[4,0],[4,1],[3,1],[3,2],[3,3],[4,3],[4,4]],"pushables":[],"logs":[{"r":3,"c":2,"len":2,"orient":"v"},{"r":2,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":31,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Timber Twist","size":5,"start":[0,0],"goal":[3,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[3,0],[3,1],[4,0],[4,1],[4,3],[4,4]],"pathHint":[[0,0],[0,1],[1,1],[1,2],[1,3],[2,3],[3,3],[3,4]],"pushables":[],"logs":[{"r":2,"c":3,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"v"}],"bridges":[]},{"id":32,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Redwood Run","size":5,"start":[4,0],"goal":[4,4],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,4],[2,0],[2,1],[3,0],[3,1],[4,3]],"pathHint":[[4,0],[4,1],[4,2],[3,2],[2,2],[2,3],[2,4],[3,4],[4,4]],"pushables":[],"logs":[{"r":2,"c":3,"len":2,"orient":"v"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":33,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Branch Jam","size":6,"start":[1,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,3],[0,4],[0,5],[1,1],[1,5],[2,0],[2,1],[3,0],[3,5],[4,0],[4,1],[4,2],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[1,0],[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[2,4],[2,5]],"pushables":[],"logs":[{"r":1,"c":3,"len":2,"orient":"v"},{"r":3,"c":2,"len":2,"orient":"h"},{"r":1,"c":4,"len":2,"orient":"v"}],"bridges":[]},{"id":34,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Hollow Slide","size":6,"start":[3,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,2],[0,3],[0,5],[2,2],[3,2],[3,3],[3,5],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[3,0],[2,0],[1,0],[1,1],[1,2],[1,3],[2,3],[2,4],[2,5],[1,5]],"pushables":[],"logs":[{"r":2,"c":4,"len":2,"orient":"v"},{"r":0,"c":1,"len":2,"orient":"v"}],"bridges":[]},{"id":35,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Stump Crossing","size":6,"start":[2,0],"goal":[0,5],"goalEmoji":"⭐","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,5],[2,3],[2,5],[3,5],[4,0],[4,5],[5,0],[5,3],[5,4],[5,5]],"pathHint":[[2,0],[3,0],[3,1],[3,2],[3,3],[3,4],[2,4],[1,4],[0,4],[0,5]],"pushables":[],"logs":[{"r":2,"c":2,"len":2,"orient":"v"},{"r":4,"c":2,"len":2,"orient":"h"},{"r":2,"c":1,"len":2,"orient":"v"}],"bridges":[]},{"id":36,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Mossy Timber","size":6,"start":[1,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,3],[0,4],[0,5],[1,4],[1,5],[2,4],[2,5],[3,0],[3,1],[3,5],[4,0],[4,1],[5,0],[5,1],[5,2],[5,3]],"pathHint":[[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,4],[4,4],[5,4],[5,5]],"pushables":[],"logs":[{"r":0,"c":2,"len":2,"orient":"v"},{"r":2,"c":1,"len":2,"orient":"h"},{"r":4,"c":4,"len":2,"orient":"h"}],"bridges":[]},{"id":37,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Woodland Gate","size":6,"start":[2,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,4],[3,0],[4,0],[4,1],[4,4],[5,0],[5,1]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[1,5]],"pushables":[],"logs":[{"r":3,"c":3,"len":2,"orient":"h"},{"r":3,"c":2,"len":2,"orient":"v"},{"r":2,"c":3,"len":2,"orient":"h"}],"bridges":[]},{"id":38,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Double Slide","size":6,"start":[4,0],"goal":[0,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[1,4],[1,5],[2,4],[2,5],[3,0],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[4,0],[4,1],[3,1],[3,2],[2,2],[1,2],[0,2],[0,3],[0,4],[0,5]],"pushables":[],"logs":[{"r":1,"c":2,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":39,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Deep Woods","size":6,"start":[2,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[0,3],[0,4],[0,5],[1,0],[2,4],[3,0],[3,4],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2]],"pathHint":[[2,0],[2,1],[2,2],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[1,5]],"pushables":[],"logs":[{"r":1,"c":1,"len":2,"orient":"v"},{"r":2,"c":2,"len":2,"orient":"v"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":40,"worldId":2,"tier":"logs","tierLabel":"Age 4–5","name":"Forest Key","size":6,"start":[4,0],"goal":[0,5],"goalEmoji":"⭐","hintIcons":"🪵 ↔↕","hintText":"Slide logs along their arrows to open the path!","trees":[[0,0],[0,1],[1,4],[1,5],[2,0],[2,3],[2,4],[2,5],[3,4],[3,5],[4,3],[4,4],[4,5],[5,0],[5,1],[5,3],[5,4],[5,5]],"pathHint":[[4,0],[4,1],[3,1],[2,1],[2,2],[1,2],[0,2],[0,3],[0,4],[0,5]],"pushables":[],"logs":[{"r":3,"c":0,"len":2,"orient":"h"},{"r":3,"c":2,"len":2,"orient":"v"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[]},{"id":41,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Tiny Stream","size":5,"start":[2,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,4],[1,0],[1,2],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[1,3],[1,4]],"pushables":[],"logs":[],"bridges":[{"r":0,"c":3,"type":"corner","rot":3},{"r":0,"c":1,"type":"corner","rot":3}]},{"id":42,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Brook Bend","size":5,"start":[0,0],"goal":[2,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,1],[0,2],[0,3],[0,4],[1,1],[1,2],[1,3],[1,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[1,0],[2,0],[2,1],[2,2],[2,3],[2,4]],"pushables":[],"logs":[],"bridges":[{"r":2,"c":1,"type":"straight","rot":0},{"r":1,"c":0,"type":"straight","rot":1}]},{"id":43,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Splash Turn","size":5,"start":[4,0],"goal":[2,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[4,0],[3,0],[2,0],[2,1],[2,2],[2,3],[2,4]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":0,"type":"straight","rot":1},{"r":2,"c":1,"type":"straight","rot":0}]},{"id":44,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Lily Bridge","size":5,"start":[4,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[4,0],[3,0],[2,0],[2,1],[1,1],[1,2],[1,3],[1,4]],"pushables":[],"logs":[],"bridges":[{"r":1,"c":3,"type":"straight","rot":0},{"r":1,"c":2,"type":"straight","rot":0}]},{"id":45,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Ripple Road","size":5,"start":[1,0],"goal":[4,4],"goalEmoji":"⭐","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,3],[0,4],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,1],[3,2],[4,0],[4,1],[4,2],[4,3]],"pathHint":[[1,0],[0,0],[0,1],[0,2],[1,2],[2,2],[2,3],[3,3],[3,4],[4,4]],"pushables":[],"logs":[],"bridges":[{"r":2,"c":2,"type":"corner","rot":3},{"r":0,"c":1,"type":"straight","rot":0},{"r":2,"c":3,"type":"corner","rot":3}]},{"id":46,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Creek Spin","size":5,"start":[3,0],"goal":[1,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[2,0],[2,1],[2,3],[2,4],[3,1],[3,3],[3,4],[4,3],[4,4]],"pathHint":[[3,0],[4,0],[4,1],[4,2],[3,2],[2,2],[1,2],[1,3],[1,4]],"pushables":[],"logs":[],"bridges":[{"r":4,"c":1,"type":"straight","rot":0},{"r":4,"c":2,"type":"corner","rot":2},{"r":4,"c":0,"type":"corner","rot":3}]},{"id":47,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Pebble Ford","size":5,"start":[3,0],"goal":[4,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,3],[3,4],[4,0]],"pathHint":[[3,0],[3,1],[4,1],[4,2],[4,3],[4,4]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":1,"type":"corner","rot":1},{"r":4,"c":2,"type":"straight","rot":0},{"r":4,"c":3,"type":"straight","rot":0}]},{"id":48,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Duckling Way","size":5,"start":[0,0],"goal":[0,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,1],[0,2],[0,3],[1,2],[1,3],[2,0],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4]],"pathHint":[[0,0],[1,0],[1,1],[2,1],[2,2],[2,3],[2,4],[1,4],[0,4]],"pushables":[],"logs":[],"bridges":[{"r":2,"c":2,"type":"straight","rot":0},{"r":1,"c":4,"type":"straight","rot":1},{"r":1,"c":0,"type":"corner","rot":1}]},{"id":49,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"River Twist","size":5,"start":[2,0],"goal":[4,4],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[4,1]],"pathHint":[[2,0],[3,0],[3,1],[3,2],[4,2],[4,3],[4,4]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":1,"type":"straight","rot":0},{"r":3,"c":0,"type":"corner","rot":2},{"r":4,"c":3,"type":"straight","rot":0}]},{"id":50,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Blue Crossing","size":5,"start":[2,0],"goal":[3,4],"goalEmoji":"⭐","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,3],[4,0],[4,1]],"pathHint":[[2,0],[3,0],[3,1],[3,2],[4,2],[4,3],[4,4],[3,4]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":1,"type":"straight","rot":0},{"r":4,"c":3,"type":"straight","rot":0},{"r":4,"c":2,"type":"corner","rot":3}]},{"id":51,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Stream Loop","size":6,"start":[0,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,3],[0,4],[0,5],[1,0],[1,1],[1,4],[1,5],[2,0],[2,1],[2,2],[2,5],[3,0],[3,1],[3,2],[3,3],[3,5],[4,0],[4,1],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[0,0],[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[3,4],[4,4],[4,5]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":4,"type":"straight","rot":1},{"r":2,"c":4,"type":"corner","rot":0},{"r":0,"c":2,"type":"corner","rot":3},{"r":1,"c":3,"type":"corner","rot":1}]},{"id":52,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Froggy Arch","size":6,"start":[5,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[3,2],[3,3],[3,4],[3,5],[4,1],[4,2],[4,3],[4,4],[4,5],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[3,0],[3,1],[2,1],[2,2],[2,3],[2,4],[2,5]],"pushables":[],"logs":[],"bridges":[{"r":2,"c":1,"type":"corner","rot":3},{"r":2,"c":3,"type":"straight","rot":0},{"r":3,"c":1,"type":"corner","rot":0},{"r":4,"c":0,"type":"straight","rot":1}]},{"id":53,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Misty Creek","size":6,"start":[2,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,3],[0,4],[0,5],[1,1],[1,3],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[2,2],[3,2],[3,3],[3,4],[3,5],[2,5],[1,5]],"pushables":[],"logs":[],"bridges":[{"r":2,"c":2,"type":"straight","rot":1},{"r":3,"c":3,"type":"straight","rot":0},{"r":1,"c":2,"type":"straight","rot":1},{"r":1,"c":0,"type":"straight","rot":1}]},{"id":54,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Plank Pivot","size":6,"start":[4,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[3,0],[3,1],[3,2],[3,3],[3,4],[3,5],[4,3],[5,0],[5,1],[5,5]],"pathHint":[[4,0],[4,1],[4,2],[5,2],[5,3],[5,4],[4,4],[4,5]],"pushables":[],"logs":[],"bridges":[{"r":5,"c":4,"type":"corner","rot":2},{"r":4,"c":4,"type":"corner","rot":3},{"r":5,"c":2,"type":"corner","rot":3},{"r":4,"c":2,"type":"corner","rot":0}]},{"id":55,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Winding Brook","size":6,"start":[2,0],"goal":[3,5],"goalEmoji":"⭐","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5],[3,0],[3,1],[3,4],[4,0],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]],"pathHint":[[2,0],[2,1],[2,2],[3,2],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5]],"pushables":[],"logs":[],"bridges":[{"r":4,"c":3,"type":"straight","rot":1},{"r":5,"c":5,"type":"corner","rot":2},{"r":5,"c":4,"type":"straight","rot":0},{"r":5,"c":3,"type":"corner","rot":1}]},{"id":56,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Cascade Way","size":6,"start":[5,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,5],[3,0],[3,3],[3,5],[4,2],[4,3],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[4,1],[3,1],[3,2],[2,2],[2,3],[2,4],[3,4],[4,4],[4,5]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":1,"type":"corner","rot":0},{"r":4,"c":4,"type":"corner","rot":1},{"r":4,"c":0,"type":"corner","rot":0},{"r":3,"c":4,"type":"straight","rot":1},{"r":2,"c":3,"type":"straight","rot":0}]},{"id":57,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Minnow Run","size":6,"start":[5,0],"goal":[3,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,3],[3,4],[4,2],[4,3],[4,4],[4,5],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[4,1],[3,1],[3,2],[2,2],[1,2],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5]],"pushables":[],"logs":[],"bridges":[{"r":4,"c":0,"type":"corner","rot":2},{"r":0,"c":5,"type":"corner","rot":0},{"r":2,"c":5,"type":"straight","rot":1},{"r":4,"c":1,"type":"corner","rot":0},{"r":3,"c":2,"type":"corner","rot":1}]},{"id":58,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Rapid Turn","size":6,"start":[2,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,1],[2,2],[2,3],[2,4],[2,5],[3,1],[3,2],[4,1],[4,2],[4,4],[5,4]],"pathHint":[[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[3,4],[3,5],[4,5],[5,5]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":0,"type":"straight","rot":1},{"r":3,"c":5,"type":"corner","rot":1},{"r":5,"c":2,"type":"straight","rot":0},{"r":4,"c":0,"type":"straight","rot":1},{"r":3,"c":3,"type":"corner","rot":3}]},{"id":59,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Twin Bridges","size":6,"start":[4,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,4],[3,0],[3,3],[3,4],[3,5],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[4,0],[4,1],[3,1],[3,2],[2,2],[2,3],[1,3],[0,3],[0,4],[0,5],[1,5],[2,5]],"pushables":[],"logs":[],"bridges":[{"r":3,"c":1,"type":"corner","rot":3},{"r":0,"c":5,"type":"corner","rot":3},{"r":1,"c":5,"type":"straight","rot":1},{"r":0,"c":4,"type":"straight","rot":0},{"r":2,"c":2,"type":"corner","rot":3}]},{"id":60,"worldId":3,"tier":"bridges","tierLabel":"Age 5–6","name":"Creek Master","size":6,"start":[5,0],"goal":[1,5],"goalEmoji":"⭐","hintIcons":"🌉 ↻","hintText":"Tap bridges to spin them and connect the road!","trees":[[0,0],[0,5],[1,0],[1,2],[1,3],[2,0],[2,4],[2,5],[3,0],[3,1],[3,2],[3,4],[3,5],[4,0],[4,1],[4,4],[4,5],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[5,1],[5,2],[4,2],[4,3],[3,3],[2,3],[2,2],[2,1],[1,1],[0,1],[0,2],[0,3],[0,4],[1,4],[1,5]],"pushables":[],"logs":[],"bridges":[{"r":4,"c":2,"type":"corner","rot":3},{"r":3,"c":3,"type":"straight","rot":1},{"r":1,"c":4,"type":"corner","rot":3},{"r":1,"c":1,"type":"straight","rot":1},{"r":0,"c":3,"type":"straight","rot":0}]},{"id":61,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Trail Mix","size":6,"start":[3,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,2],[2,3],[2,5],[3,1],[3,2],[3,3],[3,5],[5,3],[5,5]],"pathHint":[[3,0],[4,0],[5,0],[5,1],[5,2],[4,2],[4,3],[4,4],[4,5]],"pushables":[{"r":4,"c":2,"emoji":"📦"}],"logs":[{"r":4,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":4,"c":0,"type":"straight","rot":1},{"r":4,"c":3,"type":"straight","rot":0}]},{"id":62,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Campfire Path","size":6,"start":[5,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,5],[1,0],[1,1],[1,2],[2,0],[3,0],[3,3],[4,2],[4,3],[4,4],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[4,1],[3,1],[2,1],[2,2],[2,3],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5]],"pushables":[{"r":3,"c":1,"emoji":"🪨"}],"logs":[{"r":0,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":3,"type":"corner","rot":1},{"r":4,"c":1,"type":"corner","rot":1}]},{"id":63,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Squirrel Gate","size":6,"start":[1,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,3],[1,4],[1,5],[2,0],[2,1],[2,3],[2,4],[2,5],[3,0],[3,1],[3,3],[3,4],[3,5],[4,4],[4,5],[5,0]],"pathHint":[[1,0],[1,1],[1,2],[2,2],[3,2],[4,2],[5,2],[5,3],[5,4],[5,5]],"pushables":[{"r":5,"c":2,"emoji":"📦"}],"logs":[{"r":4,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":1,"c":1,"type":"straight","rot":0},{"r":3,"c":2,"type":"straight","rot":1}]},{"id":64,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Owl Crossing","size":6,"start":[2,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,3],[0,5],[1,5],[2,1],[2,2],[3,0],[3,1],[3,2],[3,3],[3,5],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[2,5]],"pushables":[{"r":0,"c":1,"emoji":"🪨"}],"logs":[{"r":2,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":1,"c":0,"type":"straight","rot":1},{"r":2,"c":3,"type":"corner","rot":1}]},{"id":65,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Pine & Plank","size":6,"start":[5,0],"goal":[4,5],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,3],[2,4],[2,5],[3,0],[3,5],[4,3],[5,1],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[4,1],[3,1],[3,2],[3,3],[3,4],[4,4],[4,5]],"pushables":[{"r":3,"c":1,"emoji":"📦"}],"logs":[{"r":2,"c":2,"len":2,"orient":"v"}],"bridges":[{"r":3,"c":4,"type":"corner","rot":1},{"r":4,"c":1,"type":"corner","rot":2}]},{"id":66,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Rock & River","size":6,"start":[3,0],"goal":[0,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,2],[2,3],[4,0],[4,5],[5,0],[5,1],[5,3],[5,4],[5,5]],"pathHint":[[3,0],[3,1],[4,1],[4,2],[4,3],[4,4],[3,4],[2,4],[2,5],[1,5],[0,5]],"pushables":[{"r":4,"c":2,"emoji":"🪨"},{"r":3,"c":1,"emoji":"📦"}],"logs":[{"r":3,"c":4,"len":2,"orient":"h"}],"bridges":[{"r":2,"c":4,"type":"corner","rot":0},{"r":4,"c":4,"type":"corner","rot":2}]},{"id":67,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Log & Lily","size":6,"start":[1,0],"goal":[3,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[0,3],[0,4],[0,5],[1,4],[1,5],[2,0],[2,2],[2,4],[2,5],[3,0],[3,4],[4,0],[4,1],[5,0],[5,1]],"pathHint":[[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[4,2],[5,2],[5,3],[5,4],[5,5],[4,5],[3,5]],"pushables":[{"r":4,"c":5,"emoji":"📦"},{"r":5,"c":3,"emoji":"🪨"}],"logs":[{"r":0,"c":1,"len":2,"orient":"v"}],"bridges":[{"r":5,"c":2,"type":"corner","rot":2},{"r":1,"c":2,"type":"straight","rot":0}]},{"id":68,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Berry Brook","size":6,"start":[3,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,3],[1,4],[1,5],[3,1],[3,2],[4,0],[4,1],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3],[5,5]],"pathHint":[[3,0],[2,0],[2,1],[2,2],[2,3],[3,3],[3,4],[3,5],[2,5]],"pushables":[{"r":2,"c":2,"emoji":"🪨"},{"r":3,"c":5,"emoji":"📦"}],"logs":[{"r":2,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":3,"c":3,"type":"corner","rot":2},{"r":2,"c":1,"type":"straight","rot":0}]},{"id":69,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Fox Trail","size":6,"start":[0,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,4],[0,5],[1,0],[1,1],[1,5],[2,0],[2,1],[3,0],[3,1],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,4],[2,4],[3,4],[3,5],[4,5]],"pushables":[{"r":1,"c":3,"emoji":"📦"},{"r":3,"c":4,"emoji":"🪨"}],"logs":[{"r":2,"c":4,"len":2,"orient":"h"}],"bridges":[{"r":0,"c":1,"type":"straight","rot":0},{"r":0,"c":2,"type":"straight","rot":0}]},{"id":70,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Lantern Bend","size":6,"start":[5,0],"goal":[2,5],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,2],[2,4],[3,0],[3,1],[3,2],[4,0],[4,1],[5,4]],"pathHint":[[5,0],[5,1],[5,2],[4,2],[4,3],[4,4],[4,5],[3,5],[2,5]],"pushables":[{"r":4,"c":4,"emoji":"🪨"},{"r":4,"c":5,"emoji":"📦"}],"logs":[{"r":4,"c":3,"len":2,"orient":"v"}],"bridges":[{"r":5,"c":2,"type":"corner","rot":1},{"r":4,"c":2,"type":"corner","rot":3}]},{"id":71,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Badger Pass","size":6,"start":[4,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,5],[2,0],[2,1],[2,2],[3,0],[3,1],[4,1],[5,4]],"pathHint":[[4,0],[5,0],[5,1],[5,2],[4,2],[4,3],[3,3],[2,3],[2,4],[2,5],[3,5],[4,5],[5,5]],"pushables":[{"r":4,"c":2,"emoji":"📦"},{"r":4,"c":3,"emoji":"🪨"}],"logs":[{"r":1,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":3,"type":"corner","rot":0},{"r":5,"c":2,"type":"corner","rot":1}]},{"id":72,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Fern Arch","size":6,"start":[4,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[1,2],[1,3],[1,5],[2,0],[2,1],[2,5],[3,0],[3,1],[3,2],[5,0],[5,4]],"pathHint":[[4,0],[4,1],[5,1],[5,2],[5,3],[4,3],[3,3],[3,4],[3,5],[4,5],[5,5]],"pushables":[{"r":5,"c":2,"emoji":"🪨"}],"logs":[{"r":3,"c":4,"len":2,"orient":"v"},{"r":2,"c":3,"len":2,"orient":"h"}],"bridges":[{"r":5,"c":1,"type":"corner","rot":3},{"r":4,"c":1,"type":"corner","rot":3},{"r":5,"c":3,"type":"corner","rot":1}]},{"id":73,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Cedar Stream","size":6,"start":[5,0],"goal":[3,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,5],[2,0],[2,2],[3,0],[3,4],[4,0],[4,5],[5,4],[5,5]],"pathHint":[[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[3,2],[3,1],[2,1],[1,1],[1,2],[1,3],[1,4],[2,4],[2,5],[3,5]],"pushables":[{"r":2,"c":4,"emoji":"📦"}],"logs":[{"r":4,"c":3,"len":2,"orient":"h"}],"bridges":[{"r":1,"c":2,"type":"straight","rot":0},{"r":5,"c":3,"type":"corner","rot":0},{"r":5,"c":2,"type":"straight","rot":0}]},{"id":74,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Thicket Turn","size":6,"start":[5,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[2,0],[3,4],[3,5],[4,1],[4,2],[4,4],[4,5],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[5,0],[4,0],[3,0],[3,1],[3,2],[2,2],[1,2],[1,3],[1,4],[1,5],[2,5]],"pushables":[{"r":1,"c":2,"emoji":"🪨"}],"logs":[{"r":2,"c":1,"len":2,"orient":"h"},{"r":2,"c":3,"len":2,"orient":"v"}],"bridges":[{"r":1,"c":4,"type":"straight","rot":0},{"r":4,"c":0,"type":"straight","rot":1},{"r":3,"c":1,"type":"straight","rot":0}]},{"id":75,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Canyon Creek","size":6,"start":[2,0],"goal":[1,5],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[0,3],[0,4],[0,5],[1,0],[1,4],[2,3],[2,4],[3,0],[3,4],[4,0],[4,1],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[2,0],[2,1],[2,2],[3,2],[3,3],[4,3],[4,4],[4,5],[3,5],[2,5],[1,5]],"pushables":[{"r":3,"c":2,"emoji":"📦"}],"logs":[{"r":2,"c":1,"len":2,"orient":"v"},{"r":1,"c":1,"len":2,"orient":"h"}],"bridges":[{"r":2,"c":2,"type":"corner","rot":3},{"r":4,"c":4,"type":"straight","rot":0},{"r":4,"c":5,"type":"corner","rot":0}]},{"id":76,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Ranger Road","size":6,"start":[1,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,3],[0,4],[0,5],[1,3],[1,4],[2,0],[2,1],[3,0],[3,1],[3,2],[4,0],[4,1],[4,5],[5,0],[5,1],[5,2],[5,3],[5,5]],"pathHint":[[1,0],[1,1],[1,2],[2,2],[2,3],[3,3],[3,4],[3,5],[2,5],[1,5]],"pushables":[{"r":1,"c":2,"emoji":"🪨"}],"logs":[{"r":2,"c":4,"len":2,"orient":"v"},{"r":4,"c":3,"len":2,"orient":"h"}],"bridges":[{"r":2,"c":5,"type":"straight","rot":1},{"r":3,"c":3,"type":"corner","rot":3},{"r":3,"c":5,"type":"corner","rot":1}]},{"id":77,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Boulder Ford","size":6,"start":[0,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,1],[0,2],[0,4],[0,5],[1,4],[3,4],[3,5],[4,1],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[2,2],[2,3],[2,4],[2,5],[1,5]],"pushables":[{"r":2,"c":2,"emoji":"📦"},{"r":3,"c":0,"emoji":"🪨"}],"logs":[{"r":2,"c":3,"len":2,"orient":"v"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":3,"c":2,"type":"corner","rot":2},{"r":3,"c":1,"type":"straight","rot":0},{"r":1,"c":0,"type":"straight","rot":1}]},{"id":78,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Timber Creek","size":6,"start":[3,0],"goal":[0,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,3],[0,4],[1,0],[2,0],[3,3],[3,4],[3,5],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[3,0],[3,1],[2,1],[1,1],[1,2],[1,3],[2,3],[2,4],[2,5],[1,5],[0,5]],"pushables":[{"r":1,"c":5,"emoji":"🪨"},{"r":1,"c":1,"emoji":"📦"}],"logs":[{"r":0,"c":2,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":1,"type":"straight","rot":1},{"r":2,"c":4,"type":"straight","rot":0},{"r":1,"c":3,"type":"corner","rot":1}]},{"id":79,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Sunset Trail","size":6,"start":[1,0],"goal":[0,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[1,1],[1,2],[2,0],[2,1],[2,2],[3,0],[3,1],[3,2],[4,0],[4,1],[4,2],[4,5],[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]],"pathHint":[[1,0],[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,4],[3,5],[2,5],[1,5],[0,5]],"pushables":[{"r":3,"c":3,"emoji":"📦"},{"r":0,"c":3,"emoji":"🪨"}],"logs":[{"r":3,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":5,"type":"straight","rot":1},{"r":2,"c":3,"type":"straight","rot":1},{"r":0,"c":1,"type":"straight","rot":0}]},{"id":80,"worldId":4,"tier":"mixed","tierLabel":"Age 6–7","name":"Crossroads Star","size":6,"start":[1,0],"goal":[4,5],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,1],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5],[3,4],[3,5],[4,0],[4,3],[4,4]],"pathHint":[[1,0],[2,0],[2,1],[3,1],[4,1],[5,1],[5,2],[5,3],[5,4],[5,5],[4,5]],"pushables":[{"r":5,"c":1,"emoji":"🪨"},{"r":4,"c":1,"emoji":"📦"}],"logs":[{"r":3,"c":0,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"v"}],"bridges":[{"r":5,"c":2,"type":"straight","rot":0},{"r":2,"c":1,"type":"corner","rot":0},{"r":2,"c":0,"type":"corner","rot":1}]},{"id":81,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Moonbeam Path","size":6,"start":[1,0],"goal":[2,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[0,3],[0,4],[0,5],[1,3],[1,4],[1,5],[2,0],[3,0],[3,2],[4,0],[4,1],[4,2],[5,0],[5,1],[5,2]],"pathHint":[[1,0],[1,1],[1,2],[2,2],[2,3],[3,3],[4,3],[4,4],[4,5],[3,5],[2,5]],"pushables":[{"r":4,"c":3,"emoji":"📦"},{"r":4,"c":5,"emoji":"🪨"}],"logs":[{"r":0,"c":1,"len":2,"orient":"v"},{"r":4,"c":4,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":3,"type":"corner","rot":3},{"r":3,"c":3,"type":"straight","rot":1},{"r":1,"c":2,"type":"corner","rot":3}]},{"id":82,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Glowworm Gap","size":6,"start":[2,0],"goal":[4,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[2,2],[3,0],[3,1],[4,0],[4,1],[4,2],[5,0],[5,1],[5,2]],"pathHint":[[2,0],[2,1],[1,1],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5]],"pushables":[{"r":1,"c":5,"emoji":"🪨"},{"r":4,"c":3,"emoji":"📦"}],"logs":[{"r":1,"c":0,"len":2,"orient":"h"},{"r":3,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":2,"c":4,"type":"straight","rot":0},{"r":0,"c":1,"type":"corner","rot":2},{"r":2,"c":5,"type":"corner","rot":0}]},{"id":83,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Comet Creek","size":6,"start":[5,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[2,0],[3,0],[3,1],[3,2],[3,4],[4,0],[5,4]],"pathHint":[[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[1,4],[1,5],[2,5],[3,5],[4,5],[5,5]],"pushables":[{"r":1,"c":5,"emoji":"📦"},{"r":1,"c":4,"emoji":"🪨"}],"logs":[{"r":4,"c":3,"len":2,"orient":"h"},{"r":2,"c":3,"len":2,"orient":"h"}],"bridges":[{"r":1,"c":3,"type":"corner","rot":0},{"r":5,"c":3,"type":"corner","rot":0},{"r":5,"c":1,"type":"straight","rot":0}]},{"id":84,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Firefly Lane","size":6,"start":[4,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,0],[1,1],[2,0],[2,1],[3,0],[3,1],[3,2],[3,5],[4,5],[5,4],[5,5]],"pathHint":[[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[1,4],[1,5]],"pushables":[{"r":1,"c":3,"emoji":"🪨"},{"r":3,"c":3,"emoji":"📦"}],"logs":[{"r":4,"c":3,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":5,"c":1,"type":"straight","rot":0},{"r":5,"c":2,"type":"straight","rot":0},{"r":1,"c":4,"type":"straight","rot":0}]},{"id":85,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Twilight Turn","size":6,"start":[2,0],"goal":[2,5],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,3],[0,4],[0,5],[1,0],[1,1],[1,3],[1,4],[1,5],[3,0],[3,1],[4,0],[5,0],[5,1],[5,2]],"pathHint":[[2,0],[2,1],[2,2],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5]],"pushables":[{"r":3,"c":5,"emoji":"📦"},{"r":2,"c":3,"emoji":"🪨"}],"logs":[{"r":4,"c":3,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"v"}],"bridges":[{"r":5,"c":4,"type":"straight","rot":0},{"r":2,"c":1,"type":"straight","rot":0},{"r":5,"c":5,"type":"corner","rot":0}]},{"id":86,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Starry Bridge","size":6,"start":[4,0],"goal":[1,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[3,0],[3,1],[3,5],[4,5],[5,4],[5,5]],"pathHint":[[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[3,3],[2,3],[1,3],[0,3],[0,4],[0,5],[1,5]],"pushables":[{"r":5,"c":2,"emoji":"🪨"},{"r":3,"c":3,"emoji":"📦"}],"logs":[{"r":4,"c":1,"len":2,"orient":"h"},{"r":2,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":5,"c":0,"type":"corner","rot":1},{"r":0,"c":5,"type":"corner","rot":3},{"r":1,"c":3,"type":"straight","rot":1},{"r":5,"c":1,"type":"straight","rot":0}]},{"id":87,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Nebula Logs","size":6,"start":[2,0],"goal":[0,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[0,3],[0,4],[1,3],[2,4],[3,0],[3,2],[3,4],[4,0],[5,0],[5,1]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[2,2],[2,3],[3,3],[4,3],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[1,5],[0,5]],"pushables":[{"r":1,"c":5,"emoji":"📦"},{"r":5,"c":3,"emoji":"🪨"}],"logs":[{"r":4,"c":3,"len":2,"orient":"h"},{"r":0,"c":1,"len":2,"orient":"v"}],"bridges":[{"r":2,"c":2,"type":"corner","rot":3},{"r":4,"c":5,"type":"straight","rot":1},{"r":3,"c":3,"type":"straight","rot":1},{"r":2,"c":5,"type":"straight","rot":1}]},{"id":88,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Aurora Arch","size":6,"start":[2,0],"goal":[5,5],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[2,2],[2,3],[3,0],[4,0],[4,1],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3]],"pathHint":[[2,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[3,4],[4,4],[4,5],[5,5]],"pushables":[{"r":2,"c":4,"emoji":"🪨"},{"r":4,"c":4,"emoji":"📦"}],"logs":[{"r":0,"c":1,"len":2,"orient":"v"},{"r":3,"c":4,"len":2,"orient":"h"}],"bridges":[{"r":0,"c":3,"type":"corner","rot":2},{"r":1,"c":0,"type":"corner","rot":2},{"r":4,"c":5,"type":"corner","rot":3},{"r":1,"c":5,"type":"straight","rot":1}]},{"id":89,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Meteor Meadow","size":7,"start":[6,0],"goal":[1,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,4],[4,0],[5,0],[5,4],[5,6],[6,3],[6,4],[6,5],[6,6]],"pathHint":[[6,0],[6,1],[5,1],[5,2],[5,3],[4,3],[4,4],[4,5],[4,6],[3,6],[2,6],[1,6]],"pushables":[{"r":4,"c":3,"emoji":"📦"},{"r":5,"c":1,"emoji":"🪨"}],"logs":[{"r":5,"c":2,"len":2,"orient":"v"},{"r":4,"c":5,"len":2,"orient":"v"}],"bridges":[{"r":4,"c":6,"type":"corner","rot":0},{"r":5,"c":3,"type":"corner","rot":1},{"r":2,"c":6,"type":"straight","rot":1},{"r":4,"c":4,"type":"straight","rot":0}]},{"id":90,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Silver Stream","size":7,"start":[5,0],"goal":[1,6],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,0],[1,1],[1,2],[1,3],[2,0],[2,6],[3,0],[3,2],[3,3],[4,3],[4,4],[5,3],[6,0],[6,1],[6,6]],"pathHint":[[5,0],[4,0],[4,1],[4,2],[5,2],[6,2],[6,3],[6,4],[5,4],[5,5],[5,6],[4,6],[3,6],[3,5],[3,4],[2,4],[1,4],[1,5],[1,6]],"pushables":[{"r":3,"c":5,"emoji":"🪨"},{"r":5,"c":5,"emoji":"📦"}],"logs":[{"r":4,"c":1,"len":2,"orient":"v"},{"r":2,"c":4,"len":2,"orient":"h"}],"bridges":[{"r":6,"c":3,"type":"straight","rot":0},{"r":5,"c":4,"type":"corner","rot":3},{"r":3,"c":6,"type":"corner","rot":3},{"r":1,"c":4,"type":"corner","rot":3}]},{"id":91,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Crystal Bend","size":7,"start":[5,0],"goal":[5,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2],[2,5],[3,0],[4,0],[4,2],[4,5],[5,4],[5,5],[6,0],[6,2],[6,3],[6,4],[6,5],[6,6]],"pathHint":[[5,0],[5,1],[5,2],[5,3],[4,3],[4,4],[3,4],[2,4],[1,4],[1,5],[1,6],[2,6],[3,6],[4,6],[5,6]],"pushables":[{"r":1,"c":6,"emoji":"📦"},{"r":1,"c":5,"emoji":"🪨"}],"logs":[{"r":3,"c":4,"len":2,"orient":"h"},{"r":2,"c":3,"len":2,"orient":"v"},{"r":5,"c":1,"len":2,"orient":"v"}],"bridges":[{"r":4,"c":4,"type":"corner","rot":1},{"r":1,"c":4,"type":"corner","rot":2},{"r":2,"c":4,"type":"straight","rot":1},{"r":5,"c":2,"type":"straight","rot":0}]},{"id":92,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Cosmic Ford","size":7,"start":[1,0],"goal":[4,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,3],[1,4],[2,0],[2,1],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[5,2],[5,6],[6,0],[6,1],[6,2],[6,4],[6,5],[6,6]],"pathHint":[[1,0],[1,1],[1,2],[2,2],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,5],[2,6],[3,6],[4,6]],"pushables":[{"r":2,"c":6,"emoji":"🪨"},{"r":2,"c":4,"emoji":"📦"}],"logs":[{"r":3,"c":3,"len":2,"orient":"v"},{"r":5,"c":3,"len":2,"orient":"h"},{"r":1,"c":5,"len":2,"orient":"v"}],"bridges":[{"r":3,"c":6,"type":"straight","rot":1},{"r":2,"c":2,"type":"straight","rot":1},{"r":1,"c":2,"type":"corner","rot":0},{"r":1,"c":1,"type":"straight","rot":0}]},{"id":93,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Horizon Gate","size":7,"start":[1,0],"goal":[5,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[1,1],[2,2],[2,5],[3,0],[3,5],[4,0],[4,5],[5,0],[5,4],[5,5],[6,0],[6,1],[6,2],[6,4],[6,5],[6,6]],"pathHint":[[1,0],[2,0],[2,1],[3,1],[3,2],[4,2],[4,3],[4,4],[3,4],[2,4],[2,3],[1,3],[0,3],[0,4],[0,5],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6]],"pushables":[{"r":0,"c":3,"emoji":"📦"},{"r":4,"c":2,"emoji":"🪨"}],"logs":[{"r":3,"c":3,"len":2,"orient":"v"},{"r":5,"c":2,"len":2,"orient":"h"},{"r":1,"c":2,"len":2,"orient":"h"}],"bridges":[{"r":2,"c":0,"type":"corner","rot":1},{"r":3,"c":4,"type":"straight","rot":1},{"r":2,"c":6,"type":"straight","rot":1},{"r":2,"c":4,"type":"corner","rot":0}]},{"id":94,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Galaxy Crossing","size":7,"start":[1,0],"goal":[4,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,5],[0,6],[1,2],[1,6],[2,0],[2,1],[2,2],[3,0],[3,1],[3,3],[3,6],[4,0],[4,1],[4,5],[5,0],[6,0],[6,1],[6,2],[6,6]],"pathHint":[[1,0],[1,1],[0,1],[0,2],[0,3],[0,4],[1,4],[1,5],[2,5],[3,5],[3,4],[4,4],[4,3],[5,3],[6,3],[6,4],[6,5],[5,5],[5,6],[4,6]],"pushables":[{"r":0,"c":3,"emoji":"🪨"},{"r":0,"c":1,"emoji":"📦"}],"logs":[{"r":5,"c":3,"len":2,"orient":"h"},{"r":4,"c":2,"len":2,"orient":"v"},{"r":2,"c":5,"len":2,"orient":"h"}],"bridges":[{"r":4,"c":3,"type":"corner","rot":3},{"r":1,"c":5,"type":"corner","rot":1},{"r":5,"c":5,"type":"corner","rot":2},{"r":4,"c":4,"type":"corner","rot":2}]},{"id":95,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"North Star","size":7,"start":[0,0],"goal":[0,6],"goalEmoji":"⭐","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[1,5],[2,0],[3,0],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[4,6],[5,0],[5,1],[5,2],[5,3],[5,4],[5,6],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]],"pathHint":[[0,0],[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[3,5],[3,6],[2,6],[1,6],[0,6]],"pushables":[{"r":0,"c":3,"emoji":"📦"},{"r":0,"c":4,"emoji":"🪨"}],"logs":[{"r":0,"c":1,"len":2,"orient":"v"},{"r":2,"c":1,"len":2,"orient":"h"},{"r":2,"c":5,"len":2,"orient":"v"}],"bridges":[{"r":3,"c":4,"type":"corner","rot":2},{"r":0,"c":2,"type":"corner","rot":3},{"r":2,"c":6,"type":"straight","rot":1},{"r":2,"c":4,"type":"straight","rot":1}]},{"id":96,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Dreamer Trail","size":7,"start":[5,0],"goal":[3,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[2,4],[3,0],[4,0],[4,1],[4,4],[4,5],[4,6],[5,4],[5,5],[5,6],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6]],"pathHint":[[5,0],[5,1],[5,2],[4,2],[4,3],[3,3],[2,3],[2,2],[1,2],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,6],[3,6]],"pushables":[{"r":4,"c":3,"emoji":"🪨"},{"r":2,"c":5,"emoji":"📦"},{"r":0,"c":5,"emoji":"🪨"}],"logs":[{"r":3,"c":3,"len":2,"orient":"h"},{"r":1,"c":5,"len":2,"orient":"h"}],"bridges":[{"r":1,"c":2,"type":"straight","rot":1},{"r":5,"c":1,"type":"straight","rot":0},{"r":0,"c":3,"type":"straight","rot":0},{"r":4,"c":2,"type":"corner","rot":0},{"r":5,"c":2,"type":"corner","rot":1}]},{"id":97,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Skyway Woods","size":7,"start":[4,0],"goal":[3,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,1],[0,6],[1,0],[1,6],[2,2],[3,2],[3,3],[4,1],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3],[6,0],[6,1],[6,2],[6,3],[6,4]],"pathHint":[[4,0],[3,0],[3,1],[2,1],[1,1],[1,2],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[5,5],[5,6],[4,6],[3,6]],"pushables":[{"r":1,"c":4,"emoji":"📦"},{"r":3,"c":0,"emoji":"🪨"},{"r":5,"c":6,"emoji":"📦"}],"logs":[{"r":2,"c":3,"len":2,"orient":"h"},{"r":1,"c":5,"len":2,"orient":"v"},{"r":5,"c":5,"len":2,"orient":"v"}],"bridges":[{"r":0,"c":2,"type":"corner","rot":2},{"r":5,"c":4,"type":"corner","rot":2},{"r":4,"c":6,"type":"straight","rot":1},{"r":4,"c":4,"type":"straight","rot":1},{"r":1,"c":2,"type":"corner","rot":1}]},{"id":98,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Supernova Run","size":7,"start":[2,0],"goal":[2,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,5],[0,6],[1,1],[1,2],[2,1],[3,0],[3,1],[3,4],[4,0],[4,3],[4,4],[4,5],[6,0]],"pathHint":[[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4],[2,3],[3,3],[3,2],[4,2],[4,1],[5,1],[6,1],[6,2],[6,3],[6,4],[5,4],[5,5],[5,6],[4,6],[3,6],[2,6]],"pushables":[{"r":2,"c":3,"emoji":"🪨"},{"r":5,"c":6,"emoji":"📦"},{"r":6,"c":4,"emoji":"🪨"}],"logs":[{"r":1,"c":3,"len":2,"orient":"h"},{"r":1,"c":5,"len":2,"orient":"v"},{"r":5,"c":0,"len":2,"orient":"h"}],"bridges":[{"r":4,"c":1,"type":"corner","rot":0},{"r":5,"c":5,"type":"straight","rot":0},{"r":0,"c":3,"type":"straight","rot":0},{"r":5,"c":4,"type":"corner","rot":0},{"r":3,"c":6,"type":"straight","rot":1}]},{"id":99,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Eclipse Maze","size":7,"start":[0,0],"goal":[2,6],"goalEmoji":"🍓","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,2],[0,3],[0,4],[0,5],[0,6],[1,0],[1,5],[1,6],[2,0],[2,1],[3,0],[3,1],[4,0],[4,1],[4,2],[5,0],[5,1],[5,2],[6,0],[6,1],[6,2]],"pathHint":[[0,0],[0,1],[1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[5,4],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6]],"pushables":[{"r":6,"c":4,"emoji":"📦"},{"r":5,"c":6,"emoji":"🪨"},{"r":4,"c":4,"emoji":"📦"}],"logs":[{"r":3,"c":4,"len":2,"orient":"h"},{"r":3,"c":3,"len":2,"orient":"v"},{"r":2,"c":4,"len":2,"orient":"h"}],"bridges":[{"r":4,"c":6,"type":"straight","rot":1},{"r":1,"c":4,"type":"corner","rot":3},{"r":1,"c":1,"type":"corner","rot":1},{"r":5,"c":4,"type":"straight","rot":1},{"r":0,"c":1,"type":"corner","rot":0}]},{"id":100,"worldId":5,"tier":"master","tierLabel":"Age 7–8","name":"Grand Finale","size":7,"start":[1,0],"goal":[6,6],"goalEmoji":"🏆","hintIcons":"🪨 · 🪵 ↔↕ · 🌉 ↻","hintText":"Clear obstacles, slide logs & spin bridges!","trees":[[0,0],[0,2],[0,3],[0,4],[0,6],[1,4],[2,3],[3,0],[4,0],[4,1],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3],[5,4],[6,0],[6,1],[6,2],[6,3],[6,4]],"pathHint":[[1,0],[2,0],[2,1],[2,2],[3,2],[3,3],[3,4],[2,4],[2,5],[2,6],[3,6],[4,6],[4,5],[5,5],[6,5],[6,6]],"pushables":[{"r":4,"c":5,"emoji":"🪨"},{"r":2,"c":6,"emoji":"📦"},{"r":4,"c":6,"emoji":"🪨"}],"logs":[{"r":2,"c":1,"len":2,"orient":"v"},{"r":1,"c":1,"len":2,"orient":"h"},{"r":2,"c":5,"len":2,"orient":"v"}],"bridges":[{"r":6,"c":5,"type":"corner","rot":1},{"r":2,"c":4,"type":"corner","rot":0},{"r":5,"c":5,"type":"straight","rot":1},{"r":3,"c":3,"type":"straight","rot":0},{"r":3,"c":4,"type":"corner","rot":2}]}];
 
     /* =====================================================================
        GENTLE WEB AUDIO SOUND EFFECTS
@@ -1403,23 +1229,44 @@
     /* =====================================================================
        RENDERING
        ===================================================================== */
+    const WORLDS = [
+      { id: 1, icon: "🌱", label: "1–20", age: "Age 3–4", startIdx: 0, endIdx: 19 },
+      { id: 2, icon: "🪵", label: "21–40", age: "Age 4–5", startIdx: 20, endIdx: 39 },
+      { id: 3, icon: "🌊", label: "41–60", age: "Age 5–6", startIdx: 40, endIdx: 59 },
+      { id: 4, icon: "🌻", label: "61–80", age: "Age 6–7", startIdx: 60, endIdx: 79 },
+      { id: 5, icon: "⭐", label: "81–100", age: "Age 7–8", startIdx: 80, endIdx: 99 }
+    ];
+    let activeWorldId = 1;
+
     function renderLevelSelector() {
-      const groups = [
-        { tier: "easy", label: "Easy", ids: [1, 2, 3] },
-        { tier: "medium", label: "Med", ids: [4, 5, 6] },
-        { tier: "hard", label: "Hard", ids: [7, 8, 9] }
-      ];
-      els.levelsPanel.innerHTML = groups.map((g) => `
-        <div class="tier-group">
-          <span class="tier-badge tier-badge--${g.tier}">${g.label}</span>
-          ${g.ids.map((id) => {
-            const idx = id - 1;
-            const active = idx === currentLevelIdx ? "is-active" : "";
-            const done = completedLevels.has(id) ? "is-done" : "";
-            return `<button type="button" class="lvl-btn ${active} ${done}" data-idx="${idx}" aria-label="Level ${id}">${id}</button>`;
-          }).join("")}
-        </div>
-      `).join("");
+      const world = WORLDS.find((w) => w.id === activeWorldId) || WORLDS[0];
+      const tabsHtml = WORLDS.map((w) => {
+        let doneCount = 0;
+        for (let idx = w.startIdx; idx <= w.endIdx; idx++) {
+          if (completedLevels.has(idx + 1)) doneCount++;
+        }
+        const active = w.id === activeWorldId ? "is-active" : "";
+        return `<button type="button" class="world-tab world-tab--${w.id} ${active}" data-world="${w.id}" title="${w.age}"><span>${w.icon}</span><span>${w.label}</span><span class="world-progress">${doneCount}/20</span></button>`;
+      }).join("");
+
+      const btnsHtml = [];
+      for (let idx = world.startIdx; idx <= world.endIdx; idx++) {
+        const id = idx + 1;
+        const active = idx === currentLevelIdx ? "is-active" : "";
+        const done = completedLevels.has(id) ? "is-done" : "";
+        btnsHtml.push(`<button type="button" class="lvl-btn ${active} ${done}" data-idx="${idx}" aria-label="Level ${id}">${id}</button>`);
+      }
+
+      els.levelsPanel.innerHTML = `<div class="world-tabs">${tabsHtml}</div><div class="level-grid-row">${btnsHtml.join("")}</div>`;
+
+      els.levelsPanel.querySelectorAll(".world-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (isWalking) return;
+          sound.slide();
+          activeWorldId = Number(tab.dataset.world);
+          renderLevelSelector();
+        });
+      });
 
       els.levelsPanel.querySelectorAll(".lvl-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1460,6 +1307,10 @@
 
     function renderGrid() {
       const n = levelState.size;
+      const boardEl = document.getElementById("board");
+      boardEl.classList.remove("board--6", "board--7");
+      if (n === 6) boardEl.classList.add("board--6");
+      else if (n >= 7) boardEl.classList.add("board--7");
       els.gridCells.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
       els.gridCells.style.gridTemplateRows = `repeat(${n}, 1fr)`;
       els.gridCells.innerHTML = "";
@@ -1681,6 +1532,7 @@
 
       currentLevelIdx = (idx + LEVELS.length) % LEVELS.length;
       levelState = cloneLevel(LEVELS[currentLevelIdx]);
+      activeWorldId = levelState.worldId || Math.floor(currentLevelIdx / 20) + 1;
       els.subtitle.textContent = `Level ${levelState.id} · ${levelState.tierLabel} — ${levelState.name}`;
       els.hintIcons.textContent = levelState.hintIcons;
       els.hintText.textContent = levelState.hintText;
@@ -1785,7 +1637,7 @@
 
         const isLast = currentLevelIdx === LEVELS.length - 1;
         els.winEmoji.textContent = isLast ? "🏆" : levelState.goalEmoji;
-        els.winTitle.textContent = isLast ? "You beat all 9 levels!" : "Yay! You did it!";
+        els.winTitle.textContent = isLast ? "You beat all 100 levels!" : "Yay! You did it!";
         els.btnNextLevel.textContent = isLast ? "Play Level 1 Again 🎮" : "Next Level ➡️";
         await wait(220);
         els.winOverlay.classList.add("is-visible");
@@ -1813,6 +1665,17 @@
        CONTROLS
        ===================================================================== */
     els.btnGo.addEventListener("click", runHedgehog);
+
+    document.getElementById("btn-prev-level").addEventListener("click", () => {
+      if (isWalking) return;
+      sound.slide();
+      loadLevel(currentLevelIdx - 1);
+    });
+    document.getElementById("btn-next-quick").addEventListener("click", () => {
+      if (isWalking) return;
+      sound.slide();
+      loadLevel(currentLevelIdx + 1);
+    });
 
     els.btnReset.addEventListener("click", () => {
       if (isWalking) return;
