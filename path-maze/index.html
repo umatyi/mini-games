@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mini Path-Clearing Maze 🦔</title>
+  <style>
+    :root {
+      --bg-top: #e8f8dc;
+      --bg-bottom: #fff6d9;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.9);
+      --text-main: #2b3a2e;
+      --text-muted: #5c7060;
+      --grass-a: #98db78;
+      --grass-b: #89cf69;
+      --path-a: #ffe6b3;
+      --path-b: #f7d794;
+      --water-a: #5ec8f2;
+      --water-b: #38aef0;
+      --accent: #38b000;
+      --accent-dark: #257a00;
+      --orange: #ff922b;
+      --orange-dark: #d96b10;
+      --purple: #845ef7;
+      --purple-dark: #5f3dc4;
+      --danger: #ff6b6b;
+      --wood-a: #b87b44;
+      --wood-b: #965f2e;
+      --wood-edge: #6f421a;
+      --font-family: "Nunito", "Quicksand", "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-family);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 28px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Top Bar ---------------- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      box-shadow: 0 5px 0 rgba(43, 58, 46, 0.1), 0 8px 18px rgba(43, 58, 46, 0.08);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid rgba(43, 58, 46, 0.08);
+      background: var(--surface);
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(43, 58, 46, 0.1);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(43, 58, 46, 0.1);
+    }
+
+    .pill-btn.is-muted {
+      background: #ffe8e8;
+      color: #8c2f39;
+    }
+
+    /* ---------------- Level Selector ---------------- */
+    .levels-panel {
+      background: var(--surface-soft);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(43, 58, 46, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tier-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 16px;
+      background: rgba(43, 58, 46, 0.04);
+    }
+
+    .tier-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+      margin-right: 2px;
+    }
+
+    .tier-badge--easy { background: #38b000; }
+    .tier-badge--medium { background: #f08c00; }
+    .tier-badge--hard { background: #7950f2; }
+
+    .lvl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2px solid rgba(43, 58, 46, 0.1);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 3px 0 rgba(43, 58, 46, 0.1);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .lvl-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(43, 58, 46, 0.1);
+    }
+
+    .lvl-btn.is-done {
+      background: #eefce3;
+      border-color: #74c642;
+      color: #257a00;
+    }
+
+    .lvl-btn.is-done::after {
+      content: "⭐";
+      position: absolute;
+      top: -7px;
+      right: -6px;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+
+    .lvl-btn.is-active {
+      background: var(--orange);
+      color: #ffffff;
+      border-color: var(--orange-dark);
+      box-shadow: 0 3px 0 var(--orange-dark);
+      transform: scale(1.06);
+    }
+
+    /* ---------------- Visual Hint Strip (no reading needed!) ---------------- */
+    .hint-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 7px 14px;
+      border-radius: 999px;
+      align-self: center;
+      box-shadow: 0 3px 10px rgba(43, 58, 46, 0.06);
+    }
+
+    /* ---------------- Board Frame ---------------- */
+    .board-shell {
+      background: #4e8c3a;
+      border-radius: 30px;
+      padding: 12px;
+      box-shadow: 0 10px 0 #376628, 0 18px 34px rgba(43, 58, 46, 0.16);
+      width: min(100%, 450px, 56vh);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--grass-a);
+      touch-action: none;
+    }
+
+    .grid-cells {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cell {
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: var(--grass-a);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background 0.2s ease;
+    }
+
+    .cell.alt {
+      background: var(--grass-b);
+    }
+
+    .cell.is-path {
+      background: var(--path-a);
+      border-color: rgba(186, 138, 62, 0.22);
+    }
+
+    .cell.is-path.alt {
+      background: var(--path-b);
+    }
+
+    .cell.is-water {
+      background: linear-gradient(135deg, var(--water-a), var(--water-b));
+      border-color: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+
+    .cell.is-water::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -25deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 6px,
+        transparent 6px,
+        transparent 16px
+      );
+      animation: waterFlow 2.6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes waterFlow {
+      from { background-position: 0 0; }
+      to { background-position: 32px 0; }
+    }
+
+    .cell.is-flower::after {
+      content: "🌼";
+      font-size: clamp(14px, 3vw, 22px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .cell.is-tree {
+      background: #6ab54e;
+    }
+
+    .tree-emoji {
+      font-size: clamp(28px, 8vw, 52px);
+      line-height: 1;
+      filter: drop-shadow(0 3px 0 rgba(35, 66, 24, 0.28));
+      pointer-events: none;
+    }
+
+    .goal-emoji {
+      font-size: clamp(30px, 8.5vw, 54px);
+      line-height: 1;
+      filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.95));
+      animation: goalPulse 1.4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes goalPulse {
+      0%, 100% { transform: scale(1) rotate(-4deg); }
+      50% { transform: scale(1.12) rotate(4deg); }
+    }
+
+    /* ---------------- Bridges (Rotatable SVG tiles) ---------------- */
+    .bridge-tile {
+      position: absolute;
+      inset: 4%;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      touch-action: manipulation;
+    }
+
+    .bridge-inner {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s cubic-bezier(0.25, 1.35, 0.5, 1);
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.22));
+    }
+
+    .bridge-tile:active .bridge-inner {
+      filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.2));
+    }
+
+    .bridge-spin-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    /* ---------------- Entities Layer ---------------- */
+    .entities-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .entity {
+      position: absolute;
+      padding: 5px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: left 0.2s cubic-bezier(0.25, 0.9, 0.35, 1.15), top 0.2s cubic-bezier(0.25, 0.9, 0.35, 1.15);
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+
+    /* Pushable boulder / crate */
+    .pushable-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fffdf8 0%, #efe6d5 100%);
+      border: 3px solid rgba(111, 66, 26, 0.28);
+      box-shadow: 0 5px 0 rgba(111, 66, 26, 0.22), 0 8px 14px rgba(0, 0, 0, 0.12);
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .entity:hover .pushable-body {
+      transform: scale(1.04);
+    }
+
+    .entity:active .pushable-body {
+      transform: scale(0.95);
+    }
+
+    .pushable-emoji {
+      font-size: clamp(28px, 8vw, 50px);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .push-arrow {
+      position: absolute;
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      background: var(--orange);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 0 var(--orange-dark);
+      animation: arrowNudge 1.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .push-arrow--up { top: -8px; }
+    .push-arrow--down { bottom: -8px; }
+    .push-arrow--left { left: -8px; }
+    .push-arrow--right { right: -8px; }
+
+    @keyframes arrowNudge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    /* Sliding Wooden Logs */
+    .log-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #cf9152 0%, var(--wood-a) 55%, var(--wood-b) 100%);
+      border: 3px solid var(--wood-edge);
+      box-shadow: 0 6px 0 var(--wood-edge), 0 10px 16px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      color: #fff6e0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .log-body::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 16px;
+      border: 2px dashed rgba(255, 240, 200, 0.35);
+      pointer-events: none;
+    }
+
+    .log-body--v {
+      flex-direction: column;
+      padding: 10px 6px;
+    }
+
+    .log-arrow {
+      font-size: clamp(14px, 3.6vw, 22px);
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      line-height: 1;
+      z-index: 2;
+      opacity: 0.95;
+    }
+
+    .log-icon {
+      font-size: clamp(22px, 6vw, 36px);
+      line-height: 1;
+      z-index: 2;
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.2));
+    }
+
+    .log-body.is-blocked {
+      animation: logShake 0.28s ease;
+    }
+
+    @keyframes logShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 0); }
+      75% { transform: translate(4px, 0); }
+    }
+
+    /* ---------------- Hedgehog Player ---------------- */
+    .player {
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      transition: left 0.24s ease-in-out, top 0.24s ease-in-out;
+    }
+
+    .hedgehog-inner {
+      font-size: clamp(32px, 8.8vw, 56px);
+      line-height: 1;
+      filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.25));
+      transform: scaleX(-1); /* face right by default */
+      transition: transform 0.16s ease;
+    }
+
+    .hedgehog-inner.facing-left {
+      transform: scaleX(1);
+    }
+
+    .hedgehog-inner.is-hopping {
+      animation: hop 0.24s ease-in-out;
+    }
+
+    @keyframes hop {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -10px; }
+    }
+
+    .hedgehog-inner.is-boing {
+      animation: boing 0.48s ease-in-out;
+    }
+
+    @keyframes boing {
+      0% { translate: 0 0; scale: 1 1; }
+      20% { translate: 0 -4px; scale: 1.22 0.78; }
+      45% { translate: 0 0; scale: 0.88 1.16; }
+      65% { translate: -6px 0; rotate: -10deg; }
+      85% { translate: 6px 0; rotate: 10deg; }
+      100% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+    }
+
+    .boing-bubble {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff6b6b;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 #c92a2a;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .boing-bubble.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-8px);
+    }
+
+    /* ---------------- Bottom Controls (Big Kid Buttons!) ---------------- */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .go-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 190px;
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 34px;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(180deg, #57cc04 0%, #38b000 100%);
+      box-shadow: 0 7px 0 var(--accent-dark), 0 12px 24px rgba(56, 176, 0, 0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .go-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 0 var(--accent-dark), 0 16px 26px rgba(56, 176, 0, 0.35);
+    }
+
+    .go-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .go-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 3px solid rgba(43, 58, 46, 0.1);
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text-main);
+      background: #ffffff;
+      box-shadow: 0 6px 0 rgba(43, 58, 46, 0.12), 0 10px 20px rgba(43, 58, 46, 0.08);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .reset-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .reset-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(43, 58, 46, 0.12);
+    }
+
+    /* ---------------- Win Modal ---------------- */
+    .win-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 48, 34, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .win-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .win-card {
+      width: min(100%, 380px);
+      background: #ffffff;
+      border-radius: 32px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 0 rgba(43, 58, 46, 0.12), 0 24px 48px rgba(0, 0, 0, 0.22);
+      transform: scale(0.88);
+      transition: transform 0.25s cubic-bezier(0.25, 1.4, 0.5, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .win-overlay.is-visible .win-card {
+      transform: scale(1);
+    }
+
+    .win-emoji {
+      font-size: 62px;
+      line-height: 1;
+    }
+
+    .win-title {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .win-stars {
+      font-size: 2rem;
+      letter-spacing: 6px;
+    }
+
+    .win-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .win-next-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 15px 24px;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(180deg, #57cc04 0%, #38b000 100%);
+      box-shadow: 0 6px 0 var(--accent-dark);
+      cursor: pointer;
+    }
+
+    .win-next-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .win-secondary-btn {
+      width: 100%;
+      border: 2px solid rgba(43, 58, 46, 0.12);
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #f5f9f2;
+      cursor: pointer;
+    }
+
+    @media (max-width: 500px) {
+      .levels-panel {
+        gap: 6px;
+        padding: 8px;
+      }
+      .lvl-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 0.88rem;
+      }
+      .go-btn {
+        min-width: 160px;
+        padding: 14px 26px;
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🦔</div>
+        <div>
+          <h1>Mini Path-Clearing Maze</h1>
+          <p class="subtitle" id="level-subtitle">Level 1 · Easy</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+          <span aria-hidden="true">←</span>
+          <span>Back to Menu</span>
+        </a>
+        <button id="btn-mute" class="pill-btn" type="button" aria-pressed="false">
+          <span id="mute-icon" aria-hidden="true">🔊</span>
+          <span id="mute-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="levels-panel" id="levels-panel" aria-label="Choose a level"></nav>
+
+    <div class="hint-strip" id="hint-strip" aria-live="polite">
+      <span id="hint-icons">🪨 → ⬜</span>
+      <span id="hint-text">Tap to clear, then press Go!</span>
+    </div>
+
+    <div class="board-shell">
+      <div class="board" id="board" aria-label="Maze board">
+        <div class="grid-cells" id="grid-cells"></div>
+        <div class="entities-layer" id="entities-layer"></div>
+        <div class="player" id="player">
+          <div class="boing-bubble" id="boing-bubble">Boing!</div>
+          <div class="hedgehog-inner" id="hedgehog-inner">🦔</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <button id="btn-go" class="go-btn" type="button">
+        <span>Go!</span>
+        <span aria-hidden="true">▶️</span>
+      </button>
+      <button id="btn-reset" class="reset-btn" type="button">
+        <span aria-hidden="true">🔄</span>
+        <span>Reset</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="win-overlay" id="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="win-card">
+      <div class="win-emoji" id="win-emoji">🎉</div>
+      <h2 class="win-title" id="win-title">Yay! You did it!</h2>
+      <div class="win-stars">⭐⭐⭐</div>
+      <div class="win-actions">
+        <button id="btn-next-level" class="win-next-btn" type="button">Next Level ➡️</button>
+        <button id="btn-replay-level" class="win-secondary-btn" type="button">Play Again 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       DIRECTION HELPERS
+       0 = North (up), 1 = East (right), 2 = South (down), 3 = West (left)
+       ===================================================================== */
+    const DIRS = [
+      { dr: -1, dc: 0, opp: 2, name: "up" },
+      { dr: 0, dc: 1, opp: 3, name: "right" },
+      { dr: 1, dc: 0, opp: 0, name: "down" },
+      { dr: 0, dc: -1, opp: 1, name: "left" }
+    ];
+
+    function bridgeOpenings(bridge) {
+      if (bridge.type === "straight") {
+        return bridge.rot % 2 === 0 ? [0, 2] : [1, 3];
+      }
+      // corner: 0 = N+E, 1 = E+S, 2 = S+W, 3 = W+N
+      const r = bridge.rot % 4;
+      return [r, (r + 1) % 4];
+    }
+
+    /* =====================================================================
+       9 HAND-CRAFTED, VERIFIED-SOLVABLE LEVELS
+       - Easy (1–3, 4×4): Pushable boulders/crates into empty side squares
+       - Medium (4–6, 5×5): Sliding wooden logs (h or v, length 2)
+       - Hard (7–9, 5×5): Rotatable bridges + obstacles
+       ===================================================================== */
+    const LEVELS = [
+      // -------- EASY (4×4) --------
+      {
+        id: 1,
+        tier: "easy",
+        tierLabel: "Easy",
+        name: "Sunny Path",
+        size: 4,
+        start: [1, 0],
+        goal: [1, 3],
+        goalEmoji: "🍓",
+        hintIcons: "🪨 → ⬜",
+        hintText: "Tap the boulder & crate to clear the path!",
+        trees: [
+          [0, 0], [0, 2], [0, 3],
+          [2, 0], [2, 1], [2, 3],
+          [3, 0], [3, 1], [3, 2], [3, 3]
+        ],
+        pathHint: [[1, 0], [1, 1], [1, 2], [1, 3]],
+        pushables: [
+          { r: 1, c: 1, emoji: "🪨" },
+          { r: 1, c: 2, emoji: "📦" }
+        ],
+        logs: [],
+        bridges: []
+      },
+      {
+        id: 2,
+        tier: "easy",
+        tierLabel: "Easy",
+        name: "Berry Bend",
+        size: 4,
+        start: [0, 0],
+        goal: [3, 3],
+        goalEmoji: "🍓",
+        hintIcons: "📦 → ⬜",
+        hintText: "Push both obstacles into the grass!",
+        trees: [
+          [1, 0], [1, 1],
+          [2, 0], [2, 3],
+          [3, 0], [3, 1]
+        ],
+        pathHint: [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2], [3, 3]],
+        pushables: [
+          { r: 1, c: 2, emoji: "🪨" },
+          { r: 2, c: 2, emoji: "📦" }
+        ],
+        logs: [],
+        bridges: []
+      },
+      {
+        id: 3,
+        tier: "easy",
+        tierLabel: "Easy",
+        name: "Meadow Trio",
+        size: 4,
+        start: [3, 0],
+        goal: [0, 3],
+        goalEmoji: "⭐",
+        hintIcons: "🪨 📦 → ⬜",
+        hintText: "Clear all 3 spots to reach the star!",
+        trees: [
+          [0, 0],
+          [1, 0], [1, 3],
+          [3, 2], [3, 3]
+        ],
+        pathHint: [[3, 0], [3, 1], [2, 1], [2, 2], [1, 2], [0, 2], [0, 3]],
+        pushables: [
+          { r: 2, c: 1, emoji: "🪨" },
+          { r: 2, c: 2, emoji: "📦" },
+          { r: 0, c: 2, emoji: "🪨" }
+        ],
+        logs: [],
+        bridges: []
+      },
+
+      // -------- MEDIUM (5×5 Sliding Logs) --------
+      {
+        id: 4,
+        tier: "medium",
+        tierLabel: "Medium",
+        name: "Log Gate",
+        size: 5,
+        start: [2, 0],
+        goal: [2, 4],
+        goalEmoji: "🍓",
+        hintIcons: "🪵 ↔ ↕",
+        hintText: "Slide the top log right, then slide the vertical log up!",
+        trees: [
+          [0, 0], [0, 2], [0, 3], [0, 4],
+          [1, 0], [1, 4],
+          [3, 0], [3, 4],
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]
+        ],
+        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
+        pushables: [],
+        logs: [
+          { r: 2, c: 1, len: 2, orient: "v" },
+          { r: 1, c: 1, len: 2, orient: "h" }
+        ],
+        bridges: []
+      },
+      {
+        id: 5,
+        tier: "medium",
+        tierLabel: "Medium",
+        name: "Timber Crossing",
+        size: 5,
+        start: [2, 0],
+        goal: [2, 4],
+        goalEmoji: "🍓",
+        hintIcons: "🪵 ↔ ↕",
+        hintText: "Move one log to make room for another!",
+        trees: [
+          [0, 0], [0, 2], [0, 3], [0, 4],
+          [1, 0], [1, 4],
+          [3, 0], [3, 4],
+          [4, 0], [4, 1], [4, 2], [4, 4]
+        ],
+        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
+        pushables: [],
+        logs: [
+          { r: 2, c: 1, len: 2, orient: "v" },
+          { r: 1, c: 1, len: 2, orient: "h" },
+          { r: 2, c: 3, len: 2, orient: "v" }
+        ],
+        bridges: []
+      },
+      {
+        id: 6,
+        tier: "medium",
+        tierLabel: "Medium",
+        name: "Cozy Log Jam",
+        size: 5,
+        start: [2, 0],
+        goal: [2, 4],
+        goalEmoji: "⭐",
+        hintIcons: "🪵 ↔ ↕",
+        hintText: "Slide the logs in order to open both gates!",
+        trees: [
+          [0, 0], [0, 2], [0, 3], [0, 4],
+          [1, 0], [1, 4],
+          [3, 0], [3, 4],
+          [4, 0], [4, 4]
+        ],
+        pathHint: [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]],
+        pushables: [],
+        logs: [
+          { r: 2, c: 1, len: 2, orient: "v" },
+          { r: 1, c: 1, len: 2, orient: "h" },
+          { r: 2, c: 3, len: 2, orient: "v" },
+          { r: 4, c: 2, len: 2, orient: "h" }
+        ],
+        bridges: []
+      },
+
+      // -------- HARD (5×5 Rotatable Bridges + Obstacles) --------
+      {
+        id: 7,
+        tier: "hard",
+        tierLabel: "Hard",
+        name: "Creek Crossing",
+        size: 5,
+        start: [2, 0],
+        goal: [2, 4],
+        goalEmoji: "🍓",
+        hintIcons: "🌉 🔄",
+        hintText: "Tap each bridge to spin it and connect the road!",
+        trees: [
+          [0, 0], [0, 1], [0, 2], [0, 3], [0, 4],
+          [1, 0], [1, 1], [1, 4],
+          [3, 0], [3, 1], [3, 2], [3, 3], [3, 4],
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]
+        ],
+        pathHint: [[2, 0], [2, 1], [2, 2], [1, 2], [1, 3], [2, 3], [2, 4]],
+        pushables: [],
+        logs: [],
+        bridges: [
+          { r: 2, c: 2, type: "corner", rot: 0 },   // needs rot 3 (W+N)
+          { r: 1, c: 2, type: "corner", rot: 3 },   // needs rot 1 (E+S)
+          { r: 1, c: 3, type: "corner", rot: 0 },   // needs rot 2 (S+W)
+          { r: 2, c: 3, type: "corner", rot: 1 }    // needs rot 0 (N+E)
+        ]
+      },
+      {
+        id: 8,
+        tier: "hard",
+        tierLabel: "Hard",
+        name: "Bridge & Log",
+        size: 5,
+        start: [3, 0],
+        goal: [1, 4],
+        goalEmoji: "⭐",
+        hintIcons: "📦 🪵 🌉",
+        hintText: "Clear the crate, slide the log & spin bridges!",
+        trees: [
+          [0, 0], [0, 1], [0, 3], [0, 4],
+          [1, 0], [1, 1],
+          [2, 0], [2, 1], [2, 4],
+          [3, 4],
+          [4, 0], [4, 3], [4, 4]
+        ],
+        pathHint: [[3, 0], [3, 1], [3, 2], [3, 3], [2, 3], [1, 3], [1, 4]],
+        pushables: [
+          { r: 3, c: 1, emoji: "📦" }
+        ],
+        logs: [
+          { r: 2, c: 2, len: 2, orient: "v" }
+        ],
+        bridges: [
+          { r: 3, c: 3, type: "corner", rot: 0 },   // needs rot 3 (W+N)
+          { r: 2, c: 3, type: "straight", rot: 1 }, // needs rot 0 (N+S)
+          { r: 1, c: 3, type: "corner", rot: 2 }    // needs rot 1 (E+S)
+        ]
+      },
+      {
+        id: 9,
+        tier: "hard",
+        tierLabel: "Hard",
+        name: "Starlight Stream",
+        size: 5,
+        start: [4, 0],
+        goal: [0, 4],
+        goalEmoji: "⭐",
+        hintIcons: "🪨 🪵 🌉",
+        hintText: "Clear the meadow & spin all bridges!",
+        trees: [
+          [0, 0], [0, 1],
+          [1, 0], [1, 4],
+          [2, 0], [2, 4],
+          [3, 3], [3, 4],
+          [4, 2], [4, 3], [4, 4]
+        ],
+        pathHint: [[4, 0], [4, 1], [3, 1], [2, 1], [2, 2], [2, 3], [1, 3], [0, 3], [0, 4]],
+        pushables: [
+          { r: 3, c: 1, emoji: "🪨" }
+        ],
+        logs: [
+          { r: 1, c: 2, len: 2, orient: "v" }
+        ],
+        bridges: [
+          { r: 2, c: 1, type: "corner", rot: 3 },   // needs rot 1 (E+S)
+          { r: 2, c: 3, type: "corner", rot: 0 },   // needs rot 3 (W+N)
+          { r: 1, c: 3, type: "straight", rot: 1 }  // needs rot 0 (N+S)
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       GENTLE WEB AUDIO SOUND EFFECTS
+       ===================================================================== */
+    class MazeSound {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      playTone(freq, endFreq, duration, type = "sine", gainPeak = 0.14) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      slide() { this.playTone(300, 440, 0.11, "triangle", 0.12); }
+      rotate() { this.playTone(420, 580, 0.1, "sine", 0.12); }
+      step() { this.playTone(260, 320, 0.07, "sine", 0.07); }
+      nudge() { this.playTone(170, 130, 0.09, "triangle", 0.08); }
+
+      boing() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.34);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.45);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+
+      win() {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, n, 0.26, "triangle", 0.14), idx * 95);
+        });
+      }
+    }
+
+    const sound = new MazeSound();
+
+    /* =====================================================================
+       CONFETTI CELEBRATION
+       ===================================================================== */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    resizeConfetti();
+    window.addEventListener("resize", resizeConfetti);
+
+    function launchConfetti() {
+      const colors = ["#ff6b6b", "#ffd43b", "#51cf66", "#339af0", "#ff922b", "#cc5de8"];
+      confettiPieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        size: 7 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        opacity: 1
+      }));
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = 0;
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > window.innerHeight * 0.7) p.opacity -= 0.02;
+        if (p.opacity > 0.02 && p.y < window.innerHeight + 30) {
+          active++;
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          confettiCtx.restore();
+        }
+      }
+      if (active > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiRaf = null;
+      }
+    }
+
+    function stopConfetti() {
+      if (confettiRaf) {
+        cancelAnimationFrame(confettiRaf);
+        confettiRaf = null;
+      }
+      confettiPieces = [];
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    /* =====================================================================
+       STATE & DOM
+       ===================================================================== */
+    const els = {
+      subtitle: document.getElementById("level-subtitle"),
+      levelsPanel: document.getElementById("levels-panel"),
+      hintIcons: document.getElementById("hint-icons"),
+      hintText: document.getElementById("hint-text"),
+      gridCells: document.getElementById("grid-cells"),
+      entitiesLayer: document.getElementById("entities-layer"),
+      player: document.getElementById("player"),
+      hedgehogInner: document.getElementById("hedgehog-inner"),
+      boingBubble: document.getElementById("boing-bubble"),
+      btnGo: document.getElementById("btn-go"),
+      btnReset: document.getElementById("btn-reset"),
+      btnMute: document.getElementById("btn-mute"),
+      muteIcon: document.getElementById("mute-icon"),
+      muteLabel: document.getElementById("mute-label"),
+      btnBackToMenu: document.getElementById("btn-back-to-menu"),
+      winOverlay: document.getElementById("win-overlay"),
+      winTitle: document.getElementById("win-title"),
+      winEmoji: document.getElementById("win-emoji"),
+      btnNextLevel: document.getElementById("btn-next-level"),
+      btnReplayLevel: document.getElementById("btn-replay-level")
+    };
+
+    let currentLevelIdx = 0;
+    let levelState = null;
+    let isWalking = false;
+    const completedLevels = new Set();
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("pathMazeDone") || "[]");
+      saved.forEach((id) => completedLevels.add(id));
+    } catch (_) {}
+
+    function saveProgress() {
+      try {
+        localStorage.setItem("pathMazeDone", JSON.stringify([...completedLevels]));
+      } catch (_) {}
+    }
+
+    function keyOf(r, c) { return `${r},${c}`; }
+
+    function cloneLevel(lvl) {
+      return {
+        ...lvl,
+        treesSet: new Set(lvl.trees.map(([r, c]) => keyOf(r, c))),
+        pathSet: new Set((lvl.pathHint || []).map(([r, c]) => keyOf(r, c))),
+        pushables: lvl.pushables.map((p, i) => ({ ...p, id: `p${i}`, origR: p.r, origC: p.c })),
+        logs: lvl.logs.map((l, i) => ({ ...l, id: `l${i}` })),
+        bridges: lvl.bridges.map((b, i) => ({ ...b, id: `b${i}` })),
+        playerR: lvl.start[0],
+        playerC: lvl.start[1]
+      };
+    }
+
+    function getBridgeAt(r, c) {
+      return levelState.bridges.find((b) => b.r === r && b.c === c) || null;
+    }
+
+    function isCellOccupied(r, c, ignoreLogId = null, ignorePushId = null) {
+      if (r < 0 || c < 0 || r >= levelState.size || c >= levelState.size) return true;
+      if (levelState.treesSet.has(keyOf(r, c))) return true;
+      if (getBridgeAt(r, c)) return true;
+      if (r === levelState.start[0] && c === levelState.start[1]) return true;
+      if (r === levelState.goal[0] && c === levelState.goal[1]) return true;
+      for (const p of levelState.pushables) {
+        if (p.id !== ignorePushId && p.r === r && p.c === c) return true;
+      }
+      for (const l of levelState.logs) {
+        if (l.id === ignoreLogId) continue;
+        for (let i = 0; i < l.len; i++) {
+          const lr = l.orient === "v" ? l.r + i : l.r;
+          const lc = l.orient === "h" ? l.c + i : l.c;
+          if (lr === r && lc === c) return true;
+        }
+      }
+      return false;
+    }
+
+    function isBlockedForHedgehog(r, c) {
+      if (r < 0 || c < 0 || r >= levelState.size || c >= levelState.size) return true;
+      if (levelState.treesSet.has(keyOf(r, c))) return true;
+      for (const p of levelState.pushables) {
+        if (p.r === r && p.c === c) return true;
+      }
+      for (const l of levelState.logs) {
+        for (let i = 0; i < l.len; i++) {
+          const lr = l.orient === "v" ? l.r + i : l.r;
+          const lc = l.orient === "h" ? l.c + i : l.c;
+          if (lr === r && lc === c) return true;
+        }
+      }
+      return false;
+    }
+
+    function canStepBetween(r1, c1, dirIdx, r2, c2) {
+      if (isBlockedForHedgehog(r2, c2)) return false;
+      const b1 = getBridgeAt(r1, c1);
+      const b2 = getBridgeAt(r2, c2);
+      if (b1 && !bridgeOpenings(b1).includes(dirIdx)) return false;
+      if (b2 && !bridgeOpenings(b2).includes(DIRS[dirIdx].opp)) return false;
+      return true;
+    }
+
+    function findPushTarget(p) {
+      // Prefer empty grass square OFF the sandy pathHint first, then original square, then any empty neighbor
+      const candidates = DIRS.map((d) => ({ r: p.r + d.dr, c: p.c + d.dc, dir: d.name }))
+        .filter((n) => !isCellOccupied(n.r, n.c, null, p.id));
+
+      if (candidates.length === 0) return null;
+      const offPath = candidates.find((n) => !levelState.pathSet.has(keyOf(n.r, n.c)));
+      if (offPath) return offPath;
+      const backHome = candidates.find((n) => n.r === p.origR && n.c === p.origC);
+      if (backHome) return backHome;
+      return candidates[0];
+    }
+
+    /* =====================================================================
+       RENDERING
+       ===================================================================== */
+    function renderLevelSelector() {
+      const groups = [
+        { tier: "easy", label: "Easy", ids: [1, 2, 3] },
+        { tier: "medium", label: "Med", ids: [4, 5, 6] },
+        { tier: "hard", label: "Hard", ids: [7, 8, 9] }
+      ];
+      els.levelsPanel.innerHTML = groups.map((g) => `
+        <div class="tier-group">
+          <span class="tier-badge tier-badge--${g.tier}">${g.label}</span>
+          ${g.ids.map((id) => {
+            const idx = id - 1;
+            const active = idx === currentLevelIdx ? "is-active" : "";
+            const done = completedLevels.has(id) ? "is-done" : "";
+            return `<button type="button" class="lvl-btn ${active} ${done}" data-idx="${idx}" aria-label="Level ${id}">${id}</button>`;
+          }).join("")}
+        </div>
+      `).join("");
+
+      els.levelsPanel.querySelectorAll(".lvl-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isWalking) return;
+          sound.slide();
+          loadLevel(Number(btn.dataset.idx));
+        });
+      });
+    }
+
+    function bridgeSvg(type) {
+      if (type === "straight") {
+        // Vertical N–S planks
+        return `
+          <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+            <rect x="20" y="0" width="60" height="100" rx="6" fill="#c78a4e" stroke="#6f421a" stroke-width="5"/>
+            <line x1="20" y1="20" x2="80" y2="20" stroke="#7d4b1f" stroke-width="4"/>
+            <line x1="20" y1="40" x2="80" y2="40" stroke="#7d4b1f" stroke-width="4"/>
+            <line x1="20" y1="60" x2="80" y2="60" stroke="#7d4b1f" stroke-width="4"/>
+            <line x1="20" y1="80" x2="80" y2="80" stroke="#7d4b1f" stroke-width="4"/>
+            <rect x="16" y="0" width="10" height="100" rx="4" fill="#8f5724"/>
+            <rect x="74" y="0" width="10" height="100" rx="4" fill="#8f5724"/>
+          </svg>
+        `;
+      }
+      // Corner N–E planks (rot 0 connects North & East)
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+          <path d="M22,0 L78,0 L78,22 L100,22 L100,78 L50,78 A28,28 0 0,1 22,50 Z" fill="#c78a4e" stroke="#6f421a" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M22,22 L78,22" stroke="#7d4b1f" stroke-width="4"/>
+          <path d="M50,22 L50,78" stroke="#7d4b1f" stroke-width="4"/>
+          <path d="M74,22 L74,78" stroke="#7d4b1f" stroke-width="4"/>
+          <path d="M22,48 L50,48" stroke="#7d4b1f" stroke-width="4"/>
+          <circle cx="78" cy="22" r="6" fill="#ffd43b" stroke="#6f421a" stroke-width="3"/>
+        </svg>
+      `;
+    }
+
+    function renderGrid() {
+      const n = levelState.size;
+      els.gridCells.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      els.gridCells.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+      els.gridCells.innerHTML = "";
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if ((r + c) % 2 === 1) cell.classList.add("alt");
+
+          const isTree = levelState.treesSet.has(keyOf(r, c));
+          const bridge = getBridgeAt(r, c);
+          const isPath = levelState.pathSet.has(keyOf(r, c));
+          const isGoal = r === levelState.goal[0] && c === levelState.goal[1];
+
+          if (bridge) {
+            cell.classList.add("is-water");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "bridge-tile";
+            btn.setAttribute("aria-label", `Rotate ${bridge.type} bridge`);
+            btn.innerHTML = `
+              <div class="bridge-inner" style="transform: rotate(${bridge.rot * 90}deg)">
+                ${bridgeSvg(bridge.type)}
+              </div>
+              <span class="bridge-spin-badge" aria-hidden="true">↻</span>
+            `;
+            btn.addEventListener("click", () => {
+              if (isWalking) return;
+              bridge.rot = (bridge.rot + 1) % 4;
+              sound.rotate();
+              const inner = btn.querySelector(".bridge-inner");
+              if (inner) inner.style.transform = `rotate(${bridge.rot * 90}deg)`;
+            });
+            cell.appendChild(btn);
+          } else if (isTree) {
+            cell.classList.add("is-tree");
+            cell.innerHTML = `<span class="tree-emoji" aria-hidden="true">${(r + c) % 2 === 0 ? "🌲" : "🌳"}</span>`;
+          } else if (isGoal) {
+            cell.classList.add("is-path");
+            cell.innerHTML = `<span class="goal-emoji" aria-hidden="true">${levelState.goalEmoji}</span>`;
+          } else if (isPath) {
+            cell.classList.add("is-path");
+          } else if ((r * 3 + c * 5) % 7 === 0) {
+            cell.classList.add("is-flower");
+          }
+
+          els.gridCells.appendChild(cell);
+        }
+      }
+    }
+
+    function renderEntities() {
+      const n = levelState.size;
+      const pct = 100 / n;
+      els.entitiesLayer.innerHTML = "";
+
+      // Pushables (Easy & mixed levels)
+      levelState.pushables.forEach((p) => {
+        const el = document.createElement("div");
+        el.className = "entity";
+        el.style.left = `${p.c * pct}%`;
+        el.style.top = `${p.r * pct}%`;
+        el.style.width = `${pct}%`;
+        el.style.height = `${pct}%`;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", `Push ${p.emoji}`);
+
+        const target = findPushTarget(p);
+        const arrowMap = { up: "↑", down: "↓", left: "←", right: "→" };
+        const arrowHtml = target
+          ? `<span class="push-arrow push-arrow--${target.dir}" aria-hidden="true">${arrowMap[target.dir]}</span>`
+          : "";
+
+        el.innerHTML = `
+          <div class="pushable-body">
+            <span class="pushable-emoji" aria-hidden="true">${p.emoji}</span>
+            ${arrowHtml}
+          </div>
+        `;
+
+        el.addEventListener("click", () => {
+          if (isWalking) return;
+          const dest = findPushTarget(p);
+          if (!dest) {
+            sound.nudge();
+            return;
+          }
+          p.r = dest.r;
+          p.c = dest.c;
+          sound.slide();
+          renderEntities();
+        });
+
+        els.entitiesLayer.appendChild(el);
+      });
+
+      // Sliding Logs (Medium & Hard)
+      levelState.logs.forEach((log) => {
+        const el = document.createElement("div");
+        el.className = "entity";
+        el.style.left = `${log.c * pct}%`;
+        el.style.top = `${log.r * pct}%`;
+        el.style.width = `${(log.orient === "h" ? log.len : 1) * pct}%`;
+        el.style.height = `${(log.orient === "v" ? log.len : 1) * pct}%`;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", log.orient === "h" ? "Slide log left or right" : "Slide log up or down");
+
+        const bodyClass = log.orient === "v" ? "log-body log-body--v" : "log-body";
+        const a1 = log.orient === "h" ? "◀" : "▲";
+        const a2 = log.orient === "h" ? "▶" : "▼";
+
+        el.innerHTML = `
+          <div class="${bodyClass}">
+            <span class="log-arrow" aria-hidden="true">${a1}</span>
+            <span class="log-icon" aria-hidden="true">🪵</span>
+            <span class="log-arrow" aria-hidden="true">${a2}</span>
+          </div>
+        `;
+
+        let pointerStart = null;
+
+        function trySlide(delta) {
+          if (isWalking) return;
+          const nr = log.orient === "v" ? log.r + delta : log.r;
+          const nc = log.orient === "h" ? log.c + delta : log.c;
+          let canMove = true;
+          for (let i = 0; i < log.len; i++) {
+            const cr = log.orient === "v" ? nr + i : nr;
+            const cc = log.orient === "h" ? nc + i : nc;
+            if (isCellOccupied(cr, cc, log.id)) {
+              canMove = false;
+              break;
+            }
+          }
+          if (canMove) {
+            log.r = nr;
+            log.c = nc;
+            sound.slide();
+            renderEntities();
+            return true;
+          }
+          return false;
+        }
+
+        function handleLogTap(clientX, clientY) {
+          if (isWalking) return;
+          const rect = el.getBoundingClientRect();
+          const rel = log.orient === "h"
+            ? (clientX - rect.left) / rect.width
+            : (clientY - rect.top) / rect.height;
+          const primary = rel < 0.5 ? -1 : 1;
+          const secondary = -primary;
+          if (!trySlide(primary) && !trySlide(secondary)) {
+            sound.nudge();
+            const body = el.querySelector(".log-body");
+            if (body) {
+              body.classList.remove("is-blocked");
+              void body.offsetWidth;
+              body.classList.add("is-blocked");
+            }
+          }
+        }
+
+        el.addEventListener("pointerdown", (e) => {
+          pointerStart = { x: e.clientX, y: e.clientY };
+        });
+
+        el.addEventListener("pointerup", (e) => {
+          if (!pointerStart) return;
+          const dx = e.clientX - pointerStart.x;
+          const dy = e.clientY - pointerStart.y;
+          pointerStart = null;
+
+          if (log.orient === "h" && Math.abs(dx) > 18) {
+            if (!trySlide(dx > 0 ? 1 : -1)) {
+              sound.nudge();
+              const body = el.querySelector(".log-body");
+              if (body) {
+                body.classList.remove("is-blocked");
+                void body.offsetWidth;
+                body.classList.add("is-blocked");
+              }
+            }
+          } else if (log.orient === "v" && Math.abs(dy) > 18) {
+            if (!trySlide(dy > 0 ? 1 : -1)) {
+              sound.nudge();
+              const body = el.querySelector(".log-body");
+              if (body) {
+                body.classList.remove("is-blocked");
+                void body.offsetWidth;
+                body.classList.add("is-blocked");
+              }
+            }
+          } else {
+            handleLogTap(e.clientX, e.clientY);
+          }
+        });
+
+        els.entitiesLayer.appendChild(el);
+      });
+    }
+
+    function updatePlayerPos() {
+      const pct = 100 / levelState.size;
+      els.player.style.left = `${levelState.playerC * pct}%`;
+      els.player.style.top = `${levelState.playerR * pct}%`;
+      els.player.style.width = `${pct}%`;
+      els.player.style.height = `${pct}%`;
+    }
+
+    function loadLevel(idx) {
+      stopConfetti();
+      els.winOverlay.classList.remove("is-visible");
+      els.boingBubble.classList.remove("is-visible");
+      els.hedgehogInner.classList.remove("is-boing", "is-hopping", "facing-left");
+      isWalking = false;
+      els.btnGo.disabled = false;
+
+      currentLevelIdx = (idx + LEVELS.length) % LEVELS.length;
+      levelState = cloneLevel(LEVELS[currentLevelIdx]);
+      els.subtitle.textContent = `Level ${levelState.id} · ${levelState.tierLabel} — ${levelState.name}`;
+      els.hintIcons.textContent = levelState.hintIcons;
+      els.hintText.textContent = levelState.hintText;
+
+      renderLevelSelector();
+      renderGrid();
+      renderEntities();
+      updatePlayerPos();
+    }
+
+    /* =====================================================================
+       PATHFINDING & WALK ANIMATION (WITH SAFE, FUNNY BOING!)
+       ===================================================================== */
+    function computeWalk() {
+      const [sr, sc] = levelState.start;
+      const [gr, gc] = levelState.goal;
+      const queue = [[sr, sc]];
+      const visited = new Set([keyOf(sr, sc)]);
+      const parent = new Map();
+
+      while (queue.length > 0) {
+        const [r, c] = queue.shift();
+        if (r === gr && c === gc) {
+          const path = [];
+          let cur = keyOf(gr, gc);
+          while (cur) {
+            const [pr, pc] = cur.split(",").map(Number);
+            path.unshift([pr, pc]);
+            cur = parent.get(cur);
+          }
+          return { solved: true, path };
+        }
+
+        for (let d = 0; d < 4; d++) {
+          const nr = r + DIRS[d].dr;
+          const nc = c + DIRS[d].dc;
+          const nk = keyOf(nr, nc);
+          if (!visited.has(nk) && canStepBetween(r, c, d, nr, nc)) {
+            visited.add(nk);
+            parent.set(nk, keyOf(r, c));
+            queue.push([nr, nc]);
+          }
+        }
+      }
+
+      // Not solved! Find reachable tile closest to the goal (so hedgehog walks right up to the blocker)
+      let bestKey = keyOf(sr, sc);
+      let bestDist = Math.abs(sr - gr) + Math.abs(sc - gc);
+      for (const vk of visited) {
+        const [vr, vc] = vk.split(",").map(Number);
+        const dist = Math.abs(vr - gr) + Math.abs(vc - gc);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestKey = vk;
+        }
+      }
+      const path = [];
+      let cur = bestKey;
+      while (cur) {
+        const [pr, pc] = cur.split(",").map(Number);
+        path.unshift([pr, pc]);
+        cur = parent.get(cur);
+      }
+      return { solved: false, path };
+    }
+
+    function wait(ms) {
+      return new Promise((res) => setTimeout(res, ms));
+    }
+
+    async function runHedgehog() {
+      if (isWalking) return;
+      sound.unlock();
+      isWalking = true;
+      els.btnGo.disabled = true;
+      els.boingBubble.classList.remove("is-visible");
+
+      const result = computeWalk();
+
+      for (let i = 1; i < result.path.length; i++) {
+        const [pr, pc] = result.path[i - 1];
+        const [nr, nc] = result.path[i];
+        if (nc < pc) els.hedgehogInner.classList.add("facing-left");
+        else if (nc > pc) els.hedgehogInner.classList.remove("facing-left");
+
+        levelState.playerR = nr;
+        levelState.playerC = nc;
+        els.hedgehogInner.classList.remove("is-hopping");
+        void els.hedgehogInner.offsetWidth;
+        els.hedgehogInner.classList.add("is-hopping");
+        sound.step();
+        updatePlayerPos();
+        await wait(270);
+      }
+
+      if (result.solved) {
+        sound.win();
+        launchConfetti();
+        completedLevels.add(levelState.id);
+        saveProgress();
+        renderLevelSelector();
+
+        const isLast = currentLevelIdx === LEVELS.length - 1;
+        els.winEmoji.textContent = isLast ? "🏆" : levelState.goalEmoji;
+        els.winTitle.textContent = isLast ? "You beat all 9 levels!" : "Yay! You did it!";
+        els.btnNextLevel.textContent = isLast ? "Play Level 1 Again 🎮" : "Next Level ➡️";
+        await wait(220);
+        els.winOverlay.classList.add("is-visible");
+      } else {
+        // Gentle funny boing & step back to start!
+        sound.boing();
+        els.boingBubble.classList.add("is-visible");
+        els.hedgehogInner.classList.remove("is-boing");
+        void els.hedgehogInner.offsetWidth;
+        els.hedgehogInner.classList.add("is-boing");
+        await wait(700);
+        els.boingBubble.classList.remove("is-visible");
+        els.hedgehogInner.classList.remove("is-boing", "facing-left");
+        levelState.playerR = levelState.start[0];
+        levelState.playerC = levelState.start[1];
+        updatePlayerPos();
+        await wait(260);
+      }
+
+      isWalking = false;
+      els.btnGo.disabled = false;
+    }
+
+    /* =====================================================================
+       CONTROLS
+       ===================================================================== */
+    els.btnGo.addEventListener("click", runHedgehog);
+
+    els.btnReset.addEventListener("click", () => {
+      if (isWalking) return;
+      sound.slide();
+      loadLevel(currentLevelIdx);
+    });
+
+    els.btnMute.addEventListener("click", () => {
+      sound.muted = !sound.muted;
+      els.btnMute.classList.toggle("is-muted", sound.muted);
+      els.btnMute.setAttribute("aria-pressed", String(sound.muted));
+      els.muteIcon.textContent = sound.muted ? "🔇" : "🔊";
+      els.muteLabel.textContent = sound.muted ? "Muted" : "Sound On";
+    });
+
+    els.btnNextLevel.addEventListener("click", () => {
+      sound.slide();
+      loadLevel(currentLevelIdx + 1);
+    });
+
+    els.btnReplayLevel.addEventListener("click", () => {
+      sound.slide();
+      loadLevel(currentLevelIdx);
+    });
+
+    els.btnBackToMenu.addEventListener("click", (e) => {
+      if (window.parent && window.parent !== window) {
+        e.preventDefault();
+        window.parent.postMessage("path-maze:back-to-menu", "*");
+      }
+    });
+
+    loadLevel(0);
+  </script>
+</body>
+</html>

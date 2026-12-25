@@ -23,6 +23,15 @@ Stored in [`little-words/`](little-words/) with 283 picture assets in [`little-w
 - **Seamless Menu Return:** Includes a **← Back to Menu** button that returns straight to the main menu (both embedded inside `index.html` and when opened directly).
 - **Offline Preview Support:** `index.html` loads `./little-words/index.html` with all real photos when served over HTTP/HTTPS (GitHub Pages), and automatically falls back to an embedded copy with emoji artwork when opened in a standalone single-file preview.
 
+### 🦔 Mini Path-Clearing Maze
+Stored in [`path-maze/`](path-maze/) as a single self-contained page — no external images or sound files needed.
+- **9 Hand-Crafted, Solver-Verified Levels:**
+  - **Easy (Levels 1–3, 4×4):** Tap boulders and crates to push them into empty grass pockets.
+  - **Medium (Levels 4–6, 5×5):** Slide horizontal and vertical wooden logs with clear arrow hints in order.
+  - **Hard (Levels 7–9, 5×5):** Spin rotatable straight and corner bridges over the stream (plus obstacles!) to reach the berry/star.
+- **Safe Failure & Gentle Sounds:** Pressing **Go! ▶️** when blocked plays a gentle boing, shakes, and steps back so kids can adjust and try again.
+- **Seamless Menu Return:** Includes **← Back to Menu** and works both on GitHub Pages and inside standalone previews.
+
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
 2. Click **Settings** (top tab), then **Pages** (left sidebar).
