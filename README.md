@@ -28,7 +28,7 @@ Stored in [`little-words/`](little-words/) with 283 picture assets in [`little-w
 2. Click **Settings** (top tab), then **Pages** (left sidebar).
 3. Under **Build and deployment → Branch**, choose **`main`** and **`/ (root)`**, then click **Save**.
 4. Wait about a minute, then refresh the Pages screen — your live link will appear right at the top:
-   `https://umatyi.github.io/memory-match-game/`
+   `https://umatyi.github.io/mini-games/`
 
 ## How to Customize Memory Card Flip (No Coding Needed!)
 Open `index.html` and scroll down to:
