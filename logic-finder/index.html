@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Odd One Out &amp; Pattern Finder</title>
+  <style>
+    :root {
+      --bg-top: #eef2ff;
+      --bg-bottom: #fff4e8;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.9);
+      --text-main: #2b2d42;
+      --text-muted: #5f647e;
+      --accent: #7950f2;
+      --accent-dark: #5f3dc4;
+      --green: #38b000;
+      --green-dark: #257a00;
+      --amber: #ff922b;
+      --amber-dark: #d96b10;
+      --font-family: "Nunito", "Quicksand", "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-family);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 28px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Top Bar ---------------- */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 5px 0 rgba(43, 45, 66, 0.1), 0 8px 18px rgba(43, 45, 66, 0.08);
+      padding: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.18rem, 3.6vw, 1.65rem);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 2px solid rgba(43, 45, 66, 0.09);
+      background: var(--surface);
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(43, 45, 66, 0.1);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 45, 66, 0.1); }
+    .pill-btn.is-muted { background: #ffe8e8; color: #8c2f39; }
+    .pill-btn--stat { pointer-events: none; background: #fff9db; border-color: #ffd43b; color: #8a5a00; }
+
+    /* ---------------- Mode & Tier Controls ---------------- */
+    .controls-panel {
+      background: var(--surface-soft);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(43, 45, 66, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: 2px solid rgba(43, 45, 66, 0.09);
+      background: #f6f7fb;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(43, 45, 66, 0.08);
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .seg-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(43, 45, 66, 0.08); }
+    .seg-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .tier-btn.tier-1.is-active { background: #38b000; border-color: #257a00; box-shadow: 0 3px 0 #257a00; }
+    .tier-btn.tier-2.is-active { background: #228be6; border-color: #1864ab; box-shadow: 0 3px 0 #1864ab; }
+    .tier-btn.tier-3.is-active { background: #f08c00; border-color: #c96f00; box-shadow: 0 3px 0 #c96f00; }
+    .tier-btn.tier-4.is-active { background: #7950f2; border-color: #5f3dc4; box-shadow: 0 3px 0 #5f3dc4; }
+
+    .tier-count {
+      font-size: 0.74rem;
+      opacity: 0.85;
+    }
+
+    .mini-action {
+      border: 2px solid rgba(43, 45, 66, 0.1);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .mini-action:hover { color: var(--text-main); background: #f8f9fa; }
+
+    /* ---------------- Puzzle Stage ---------------- */
+    .stage-card {
+      background: var(--surface-soft);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      border-radius: 30px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 10px 28px rgba(43, 45, 66, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      min-height: 360px;
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4c3fb2;
+    }
+
+    .explain-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: #d3f9d8;
+      color: #1f6f2c;
+      border: 2px solid #69db7c;
+      box-shadow: 0 4px 0 rgba(56, 176, 0, 0.2);
+      animation: popIn 0.25s cubic-bezier(0.25, 1.4, 0.5, 1);
+    }
+
+    .explain-banner[hidden] { display: none !important; }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ---------------- Odd One Out Grid ---------------- */
+    .odd-grid {
+      width: 100%;
+      max-width: 390px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .odd-grid--6 {
+      max-width: 560px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 540px) {
+      .odd-grid--6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* ---------------- Pattern Finder Sequence & Matrix ---------------- */
+    .pattern-board {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .pattern-board--2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(96px, 128px));
+      gap: 12px;
+      width: auto;
+    }
+
+    .pattern-board--3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(76px, 102px));
+      gap: 9px;
+      width: auto;
+    }
+
+    .seq-tile {
+      width: clamp(78px, 16vw, 114px);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 3px solid #e4e9f5;
+      border-radius: 22px;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 5px 0 rgba(43, 45, 66, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .pattern-board--2x2 .seq-tile,
+    .pattern-board--3x3 .seq-tile {
+      width: 100%;
+    }
+
+    .seq-tile.is-blank {
+      border: 3px dashed #845ef7;
+      background: #f3f0ff;
+      animation: blankPulse 1.6s ease-in-out infinite;
+    }
+
+    .seq-tile.is-filled {
+      border-color: #46c45b;
+      background: #eefce3;
+      animation: popIn 0.28s cubic-bezier(0.25, 1.4, 0.5, 1);
+    }
+
+    @keyframes blankPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .choices-divider {
+      width: 60%;
+      height: 2px;
+      background: rgba(43, 45, 66, 0.08);
+      border-radius: 99px;
+    }
+
+    .choices-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    /* ---------------- Interactive Tile Cards ---------------- */
+    .tile-card {
+      position: relative;
+      appearance: none;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      min-height: 0;
+      background: #ffffff;
+      border: 4px solid #e4e9f5;
+      border-radius: 26px;
+      padding: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 7px 0 rgba(43, 45, 66, 0.1), 0 12px 22px rgba(43, 45, 66, 0.07);
+      transition: transform 0.14s ease, border-color 0.2s ease, opacity 0.25s ease, box-shadow 0.14s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .choices-row .tile-card {
+      width: clamp(92px, 20vw, 134px);
+    }
+
+    .tile-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #b197fc;
+    }
+
+    .tile-card:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 rgba(43, 45, 66, 0.1);
+    }
+
+    .tile-card.is-wrong {
+      opacity: 0.38;
+      border-color: #dee2e6;
+      background: #f8f9fa;
+      box-shadow: 0 2px 0 rgba(43, 45, 66, 0.06);
+      animation: softWobble 0.42s ease;
+    }
+
+    @keyframes softWobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      45% { transform: translateX(7px) rotate(2deg); }
+      70% { transform: translateX(-4px) rotate(-1deg); }
+    }
+
+    .tile-card.is-hint {
+      border-color: #ffd43b;
+      box-shadow: 0 0 0 5px rgba(255, 212, 59, 0.55), 0 7px 0 #d99a00;
+      animation: hintSparkle 1s ease-in-out infinite;
+    }
+
+    @keyframes hintSparkle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .tile-card.is-correct {
+      border-color: #38b000;
+      background: #eefce3;
+      box-shadow: 0 0 0 6px rgba(81, 207, 102, 0.45), 0 8px 0 #257a00;
+      transform: scale(1.05);
+      z-index: 4;
+    }
+
+    .lf-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Visual explanation animations on win! */
+    .explain-dots .lf-count-dots circle {
+      animation: dotGlow 0.55s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes dotGlow {
+      from { transform: scale(1); filter: drop-shadow(0 0 0px rgba(255, 212, 59, 0)); }
+      to   { transform: scale(1.32); filter: drop-shadow(0 0 5px rgba(255, 212, 59, 1)); }
+    }
+
+    .explain-rot .lf-rot-target {
+      transition: transform 0.65s cubic-bezier(0.25, 1.3, 0.5, 1);
+    }
+
+    .tile-card.is-correct .lf-svg,
+    .seq-tile.is-filled .lf-svg {
+      filter: drop-shadow(0 3px 6px rgba(56, 176, 0, 0.25));
+    }
+
+    /* ---------------- Next Button ---------------- */
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      gap: 12px;
+    }
+
+    .next-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(180deg, #57cc04 0%, #38b000 100%);
+      box-shadow: 0 6px 0 var(--green-dark), 0 12px 22px rgba(56, 176, 0, 0.28);
+      cursor: pointer;
+      animation: popIn 0.25s cubic-bezier(0.25, 1.4, 0.5, 1);
+      touch-action: manipulation;
+    }
+    .next-btn[hidden] { display: none !important; }
+    .next-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="36" height="36" rx="10" fill="#3B9EFF" stroke="#185FA5" stroke-width="5"/>
+            <circle cx="72" cy="28" r="18" fill="#FF5C5C" stroke="#B82828" stroke-width="5"/>
+            <polygon points="28,54 46,88 10,88" fill="#46C45B" stroke="#217A32" stroke-width="5" stroke-linejoin="round"/>
+            <polygon points="72,54 90,72 72,90 54,72" fill="#FFD43B" stroke="#B8860B" stroke-width="5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Odd One Out &amp; Pattern Finder</h1>
+          <p class="subtitle" id="subtitle">Starter · 200 SVG Logic Puzzles</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="pill-btn pill-btn--stat" id="total-progress">0 / 200</div>
+        <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+          <span>←</span>
+          <span>Back to Menu</span>
+        </a>
+        <button id="btn-mute" class="pill-btn" type="button" aria-pressed="false">
+          <span id="mute-icon">🔊</span>
+          <span id="mute-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-panel" aria-label="Mode and difficulty">
+      <div class="control-row" id="mode-row">
+        <button type="button" class="seg-btn is-active" data-mode="mixed">Mixed</button>
+        <button type="button" class="seg-btn" data-mode="odd">Odd One Out</button>
+        <button type="button" class="seg-btn" data-mode="pattern">Pattern Finder</button>
+      </div>
+      <div class="control-row" id="tier-row"></div>
+      <div class="control-row">
+        <button type="button" class="mini-action" id="btn-shuffle">Shuffle</button>
+        <button type="button" class="mini-action" id="btn-reset-progress">Reset Progress</button>
+      </div>
+    </section>
+
+    <section class="stage-card" id="stage-card" aria-live="polite">
+      <div class="stage-meta">
+        <span class="meta-pill" id="meta-badge">Puzzle #1</span>
+        <span class="meta-pill" id="meta-category">Color &amp; Size</span>
+      </div>
+
+      <div class="explain-banner" id="explain-banner" hidden></div>
+
+      <div id="puzzle-area" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:16px;"></div>
+
+      <div class="stage-footer">
+        <button id="btn-next" class="next-btn" type="button" hidden>
+          <span>Next</span>
+          <span>➜</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./svg-engine.js"></script>
+  <script src="./puzzles.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const { renderTile } = window.LogicSVG;
+      const { TIER_INFO, CATEGORY_INFO, PUZZLES } = window.LogicPuzzles;
+
+      /* ---------------- Gentle Web Audio ---------------- */
+      class LogicSound {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        }
+        tone(f1, f2, dur, type = "sine", peak = 0.13) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        tap() { this.tone(360, 460, 0.08, "triangle", 0.09); }
+        wobble() { this.tone(210, 155, 0.18, "sine", 0.1); }
+        hint() {
+          this.tone(660, 880, 0.16, "sine", 0.1);
+          setTimeout(() => this.tone(880, 1100, 0.18, "sine", 0.09), 110);
+        }
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            setTimeout(() => this.tone(n, n, 0.24, "triangle", 0.13), i * 85);
+          });
+        }
+      }
+      const sound = new LogicSound();
+
+      /* ---------------- Confetti ---------------- */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRaf = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      resizeConfetti();
+      window.addEventListener("resize", resizeConfetti);
+
+      function launchConfetti() {
+        const colors = ["#ff5c5c", "#ffd43b", "#46c45b", "#3b9eff", "#ff922b", "#9775fa"];
+        confettiPieces = Array.from({ length: 70 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * 120,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          size: 7 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          opacity: 1
+        }));
+        if (!confettiRaf) animateConfetti();
+      }
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = 0;
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > window.innerHeight * 0.72) p.opacity -= 0.025;
+          if (p.opacity > 0.02 && p.y < window.innerHeight + 30) {
+            active++;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, p.opacity);
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            confettiCtx.restore();
+          }
+        }
+        if (active > 0) confettiRaf = requestAnimationFrame(animateConfetti);
+        else { confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiRaf = null; }
+      }
+      function stopConfetti() {
+        if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+        confettiPieces = [];
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      /* ---------------- State & Local Progress ---------------- */
+      const els = {
+        subtitle: document.getElementById("subtitle"),
+        totalProgress: document.getElementById("total-progress"),
+        modeRow: document.getElementById("mode-row"),
+        tierRow: document.getElementById("tier-row"),
+        puzzleArea: document.getElementById("puzzle-area"),
+        metaBadge: document.getElementById("meta-badge"),
+        metaCategory: document.getElementById("meta-category"),
+        explainBanner: document.getElementById("explain-banner"),
+        btnNext: document.getElementById("btn-next"),
+        btnShuffle: document.getElementById("btn-shuffle"),
+        btnResetProgress: document.getElementById("btn-reset-progress"),
+        btnMute: document.getElementById("btn-mute"),
+        muteIcon: document.getElementById("mute-icon"),
+        muteLabel: document.getElementById("mute-label"),
+        btnBackToMenu: document.getElementById("btn-back-to-menu")
+      };
+
+      const STORAGE_KEY = "logicFinderSolved";
+      let solvedIds = new Set();
+      try {
+        JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").forEach((id) => solvedIds.add(id));
+      } catch (_) {}
+
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedIds])); } catch (_) {}
+      }
+
+      let currentMode = "mixed"; // 'mixed' | 'odd' | 'pattern'
+      let currentTier = 1;       // 1..4
+      let mixedNextMode = "odd"; // alternates cleanly in mixed mode
+      let shuffleNonce = 0;
+      let currentPuzzle = null;
+      let wrongCount = 0;
+      let locked = false;
+
+      function shuffle(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      }
+
+      function renderTierButtons() {
+        els.tierRow.innerHTML = TIER_INFO.map((t) => {
+          const tierPuzzles = PUZZLES.filter((p) => p.tier === t.id);
+          const done = tierPuzzles.filter((p) => solvedIds.has(p.id)).length;
+          const active = t.id === currentTier ? "is-active" : "";
+          return `<button type="button" class="seg-btn tier-btn tier-${t.id} ${active}" data-tier="${t.id}" title="${t.age}">
+            <span>${t.id} · ${t.name}</span>
+            <span class="tier-count">${done}/${tierPuzzles.length}</span>
+          </button>`;
+        }).join("");
+
+        els.tierRow.querySelectorAll(".tier-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sound.tap();
+            currentTier = Number(btn.dataset.tier);
+            renderTierButtons();
+            nextPuzzle();
+          });
+        });
+
+        els.totalProgress.textContent = `${solvedIds.size} / ${PUZZLES.length}`;
+        const tInfo = TIER_INFO.find((t) => t.id === currentTier);
+        els.subtitle.textContent = `${tInfo.name} (${tInfo.age}) · Custom Vector Puzzles`;
+      }
+
+      function pickNextPuzzle() {
+        let desiredMode = currentMode;
+        if (currentMode === "mixed") {
+          desiredMode = mixedNextMode;
+          mixedNextMode = mixedNextMode === "odd" ? "pattern" : "odd";
+        }
+        let pool = PUZZLES.filter((p) => p.tier === currentTier && p.mode === desiredMode);
+        if (pool.length === 0) {
+          pool = PUZZLES.filter((p) => p.tier === currentTier);
+        }
+        const unsolved = pool.filter((p) => !solvedIds.has(p.id));
+        const source = unsolved.length > 0 ? unsolved : pool;
+        // Avoid repeating the exact same puzzle back-to-back if possible
+        const filtered = source.length > 1 && currentPuzzle
+          ? source.filter((p) => p.id !== currentPuzzle.id)
+          : source;
+        if (shuffleNonce > 0) {
+          return shuffle(filtered)[0];
+        }
+        return filtered[0];
+      }
+
+      function applyWinVisualExplanation(puzzle, winEl) {
+        const exp = puzzle.explain || { type: "pattern", label: "Match!" };
+        els.explainBanner.textContent = exp.label;
+        els.explainBanner.hidden = false;
+
+        if (exp.type === "dots") {
+          els.puzzleArea.classList.add("explain-dots");
+        }
+        if (exp.type === "rot" && puzzle.mode === "odd" && typeof exp.baseRot === "number") {
+          els.puzzleArea.classList.add("explain-rot");
+          const rotG = winEl.querySelector(".lf-rot-target");
+          if (rotG) rotG.setAttribute("transform", `rotate(${exp.baseRot} 50 50)`);
+        }
+      }
+
+      function renderPuzzle(puzzle) {
+        stopConfetti();
+        currentPuzzle = puzzle;
+        wrongCount = 0;
+        locked = false;
+        els.explainBanner.hidden = true;
+        els.btnNext.hidden = true;
+        els.puzzleArea.className = "";
+        els.puzzleArea.innerHTML = "";
+        els.puzzleArea.style.cssText = "width:100%; display:flex; flex-direction:column; align-items:center; gap:16px;";
+
+        const modeLabel = puzzle.mode === "odd" ? "Odd One Out" : "Pattern Finder";
+        els.metaBadge.textContent = `#${puzzle.id} · ${modeLabel}`;
+        els.metaCategory.textContent = (CATEGORY_INFO[puzzle.category] && CATEGORY_INFO[puzzle.category].name) || puzzle.category;
+
+        if (puzzle.mode === "odd") {
+          const grid = document.createElement("div");
+          grid.className = puzzle.items.length >= 6 ? "odd-grid odd-grid--6" : "odd-grid";
+          puzzle.items.forEach((spec, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tile-card";
+            btn.setAttribute("aria-label", `Card ${idx + 1}`);
+            btn.innerHTML = renderTile(spec);
+            btn.addEventListener("click", () => handleAnswer(idx, btn, grid));
+            grid.appendChild(btn);
+          });
+          els.puzzleArea.appendChild(grid);
+        } else {
+          const board = document.createElement("div");
+          board.className = "pattern-board";
+          if (puzzle.grid === "2x2") board.classList.add("pattern-board--2x2");
+          else if (puzzle.grid === "3x3") board.classList.add("pattern-board--3x3");
+
+          let blankEl = null;
+          puzzle.sequence.forEach((spec) => {
+            const cell = document.createElement("div");
+            cell.className = "seq-tile";
+            if (spec.kind === "blank") {
+              cell.classList.add("is-blank");
+              blankEl = cell;
+            }
+            cell.innerHTML = renderTile(spec);
+            board.appendChild(cell);
+          });
+          els.puzzleArea.appendChild(board);
+
+          const div = document.createElement("div");
+          div.className = "choices-divider";
+          els.puzzleArea.appendChild(div);
+
+          const row = document.createElement("div");
+          row.className = "choices-row";
+          puzzle.choices.forEach((spec, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tile-card";
+            btn.setAttribute("aria-label", `Choice ${idx + 1}`);
+            btn.innerHTML = renderTile(spec);
+            btn.addEventListener("click", () => handleAnswer(idx, btn, row, blankEl));
+            row.appendChild(btn);
+          });
+          els.puzzleArea.appendChild(row);
+        }
+      }
+
+      function handleAnswer(idx, btn, container, blankEl = null) {
+        if (locked || btn.classList.contains("is-wrong")) return;
+
+        if (idx === currentPuzzle.answerIndex) {
+          locked = true;
+          sound.win();
+          launchConfetti();
+          btn.classList.remove("is-hint");
+          btn.classList.add("is-correct");
+
+          if (blankEl && currentPuzzle.mode === "pattern") {
+            blankEl.classList.remove("is-blank");
+            blankEl.classList.add("is-filled");
+            blankEl.innerHTML = renderTile(currentPuzzle.choices[idx]);
+          }
+
+          solvedIds.add(currentPuzzle.id);
+          saveProgress();
+          renderTierButtons();
+          applyWinVisualExplanation(currentPuzzle, btn);
+          els.btnNext.hidden = false;
+        } else {
+          wrongCount++;
+          sound.wobble();
+          btn.classList.add("is-wrong");
+          btn.disabled = true;
+
+          if (wrongCount >= 2) {
+            const cards = container.querySelectorAll(".tile-card");
+            const correctBtn = cards[currentPuzzle.answerIndex];
+            if (correctBtn && !correctBtn.classList.contains("is-hint")) {
+              sound.hint();
+              correctBtn.classList.add("is-hint");
+            }
+          }
+        }
+      }
+
+      function nextPuzzle() {
+        const p = pickNextPuzzle();
+        if (p) renderPuzzle(p);
+      }
+
+      /* ---------------- Controls ---------------- */
+      els.modeRow.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sound.tap();
+          currentMode = btn.dataset.mode;
+          els.modeRow.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+          nextPuzzle();
+        });
+      });
+
+      els.btnNext.addEventListener("click", () => {
+        sound.tap();
+        nextPuzzle();
+      });
+
+      els.btnShuffle.addEventListener("click", () => {
+        sound.tap();
+        shuffleNonce++;
+        nextPuzzle();
+      });
+
+      els.btnResetProgress.addEventListener("click", () => {
+        if (!window.confirm("Reset all solved Logic Finder progress?")) return;
+        solvedIds.clear();
+        saveProgress();
+        shuffleNonce = 0;
+        renderTierButtons();
+        nextPuzzle();
+      });
+
+      els.btnMute.addEventListener("click", () => {
+        sound.muted = !sound.muted;
+        els.btnMute.classList.toggle("is-muted", sound.muted);
+        els.btnMute.setAttribute("aria-pressed", String(sound.muted));
+        els.muteIcon.textContent = sound.muted ? "🔇" : "🔊";
+        els.muteLabel.textContent = sound.muted ? "Muted" : "Sound On";
+      });
+
+      els.btnBackToMenu.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage("logic-finder:back-to-menu", "*");
+        }
+      });
+
+      renderTierButtons();
+      nextPuzzle();
+    })();
+  </script>
+</body>
+</html>
