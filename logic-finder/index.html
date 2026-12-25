@@ -521,8 +521,7 @@
 
     <section class="controls-panel" aria-label="Mode and difficulty">
       <div class="control-row" id="mode-row">
-        <button type="button" class="seg-btn is-active" data-mode="mixed">Mixed</button>
-        <button type="button" class="seg-btn" data-mode="odd">Odd One Out</button>
+        <button type="button" class="seg-btn is-active" data-mode="odd">Odd One Out</button>
         <button type="button" class="seg-btn" data-mode="pattern">Pattern Finder</button>
       </div>
       <div class="control-row" id="tier-row"></div>
@@ -690,9 +689,8 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedIds])); } catch (_) {}
       }
 
-      let currentMode = "mixed"; // 'mixed' | 'odd' | 'pattern'
+      let currentMode = "odd";   // 'odd' | 'pattern'
       let currentTier = 1;       // 1..4
-      let mixedNextMode = "odd"; // alternates cleanly in mixed mode
       let shuffleNonce = 0;
       let currentPuzzle = null;
       let wrongCount = 0;
@@ -733,12 +731,7 @@
       }
 
       function pickNextPuzzle() {
-        let desiredMode = currentMode;
-        if (currentMode === "mixed") {
-          desiredMode = mixedNextMode;
-          mixedNextMode = mixedNextMode === "odd" ? "pattern" : "odd";
-        }
-        let pool = PUZZLES.filter((p) => p.tier === currentTier && p.mode === desiredMode);
+        let pool = PUZZLES.filter((p) => p.tier === currentTier && p.mode === currentMode);
         if (pool.length === 0) {
           pool = PUZZLES.filter((p) => p.tier === currentTier);
         }

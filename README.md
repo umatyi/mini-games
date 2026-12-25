@@ -40,7 +40,7 @@ Stored in [`logic-finder/`](logic-finder/) as three neat, organized files (`inde
 - **200 Unique, Verified Puzzles (`puzzles.js`):**
   - **4 Difficulty Tiers (50 puzzles each):** **1 · Starter** (Age 2.5–3), **2 · Explorer** (Age 3–4), **3 · Thinker** (Age 4–5), **4 · Master** (Age 5+).
   - **6 Logic Categories:** Color & Size (35), Shape & Sides (35), Rotation (35), Counting & Dots (35), Real-World Categories (35), and Multi-Rule & 2×2 / 3×3 Grids (25).
-- **Modes & Kid-Friendly UX:** **Odd One Out** (4 or 6 cards), **Pattern Finder** (row sequences & 2×2 / 3×3 matrices), and **Mixed** mode. Includes soft wobble on wrong taps, sparkle hint after 2 wrong taps, visual explanation animations on win, gentle sounds with mute toggle, and local progress saving (`Shuffle` & `Reset Progress`).
+- **Modes & Kid-Friendly UX:** **Odd One Out** (4 or 6 cards) and **Pattern Finder** (row sequences & 2×2 / 3×3 matrices). Includes soft wobble on wrong taps, sparkle hint after 2 wrong taps, visual explanation animations on win, gentle sounds with mute toggle, and local progress saving (`Shuffle` & `Reset Progress`).
 - **Seamless Menu Return:** Includes **← Back to Menu** and works both on GitHub Pages and inside standalone previews.
 
 ## How to Host on GitHub Pages
