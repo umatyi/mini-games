@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Little Words — 100 English Words</title>
+
+  <!-- iOS Home Screen Web App (PWA) Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Little Words" />
+  <meta name="theme-color" content="#FF9F43" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <!-- Rounded, friendly toddler-readable font with safe system fallback -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- ==========================================
+       SCREEN 1: START SCREEN
+       ========================================== -->
+  <main id="screen-start" class="screen screen--active" aria-label="Home">
+    <header class="top-bar top-bar--start">
+      <div class="top-bar__left">
+        <a href="../index.html" id="btn-back-to-menu" class="pill-btn pill-btn--menu" aria-label="Back to Menu">
+          <span aria-hidden="true">←</span>
+          <span>Back to Menu</span>
+        </a>
+        <button id="btn-word-book" class="pill-btn pill-btn--stars" aria-label="My Stars and Word Book">
+          <span class="pill-icon" aria-hidden="true">⭐</span>
+          <span id="start-stars-text" class="pill-text">0/100</span>
+        </button>
+      </div>
+
+      <div class="brand-badge" aria-hidden="true">
+        <span class="brand-dot"></span>
+        <span class="brand-name">Little Words</span>
+      </div>
+
+      <button
+        id="btn-parent-hold"
+        class="icon-btn icon-btn--parent"
+        aria-label="Hold for 2 seconds to open Parent Settings"
+        title="Hold for 2 seconds for Parent Settings"
+      >
+        <svg class="hold-ring" viewBox="0 0 48 48" aria-hidden="true">
+          <circle class="hold-ring__track" cx="24" cy="24" r="21" />
+          <circle id="hold-ring-progress" class="hold-ring__progress" cx="24" cy="24" r="21" />
+        </svg>
+        <span class="icon-btn__emoji" aria-hidden="true">⚙️</span>
+      </button>
+    </header>
+
+    <section class="start-hero">
+      <div class="mascot-wrap" aria-hidden="true">
+        <div class="mascot-bubble">
+          <span id="mascot-face" class="mascot-face">🐻</span>
+        </div>
+        <span class="sparkle sparkle--1">✨</span>
+        <span class="sparkle sparkle--2">🌟</span>
+        <span class="sparkle sparkle--3">🎵</span>
+      </div>
+
+      <h1 id="hero-title" class="hero-title">Little Words</h1>
+
+      <button id="btn-play-all" class="play-hero-btn" aria-label="Play Words">
+        <span class="play-hero-btn__icon" aria-hidden="true">▶</span>
+        <span class="play-hero-btn__label">Play</span>
+      </button>
+
+      <div class="start-options-row">
+        <div class="question-count-bar" role="group" aria-label="How many questions">
+          <span class="question-count-label">Questions:</span>
+          <div id="start-count-pills" class="count-pills">
+            <button type="button" class="count-pill" data-count="5">5</button>
+            <button type="button" class="count-pill" data-count="10">10</button>
+            <button type="button" class="count-pill is-active" data-count="20">20</button>
+            <button type="button" class="count-pill" data-count="0">All</button>
+          </div>
+        </div>
+
+        <div class="question-count-bar" role="group" aria-label="Play Hungarian word after correct answer">
+          <span class="question-count-label">Hungarian:</span>
+          <div id="start-hu-pills" class="count-pills">
+            <button type="button" class="count-pill is-active" data-hu="no">No</button>
+            <button type="button" class="count-pill" data-hu="yes">Yes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="packs-section" aria-label="Word Packs">
+      <div id="packs-row" class="packs-row"></div>
+    </section>
+
+    <section class="topics-section" aria-label="Choose a Topic">
+      <div id="topics-grid" class="topics-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       SCREEN 2: MAIN GAME SCREEN
+       ========================================== -->
+  <section id="screen-game" class="screen" aria-label="Game">
+    <header class="top-bar top-bar--game">
+      <button id="btn-game-home" class="pill-btn pill-btn--exit" aria-label="Exit and Return Home">
+        <span aria-hidden="true">🏠</span>
+        <span>Home</span>
+      </button>
+
+      <div id="progress-stars" class="progress-stars" aria-label="Progress"></div>
+
+      <div id="game-topic-pill" class="topic-pill" aria-live="polite">
+        <span id="game-topic-emoji" aria-hidden="true">🌟</span>
+        <span id="game-topic-name">All</span>
+      </div>
+    </header>
+
+    <div class="game-body">
+      <div class="speaker-stage">
+        <div class="speaker-controls">
+          <button id="btn-speaker" class="speaker-btn" aria-label="Hear the word again">
+            <span class="speaker-wave speaker-wave--1" aria-hidden="true"></span>
+            <span class="speaker-wave speaker-wave--2" aria-hidden="true"></span>
+            <span class="speaker-btn__icon" aria-hidden="true">🔊</span>
+          </button>
+
+          <button id="btn-helper" class="helper-btn" aria-label="Hear a helper sentence">
+            <span class="speaker-wave speaker-wave--1" aria-hidden="true"></span>
+            <span class="speaker-wave speaker-wave--2" aria-hidden="true"></span>
+            <span class="helper-btn__icon" aria-hidden="true">💡</span>
+            <span class="helper-btn__text">Hint</span>
+          </button>
+        </div>
+        <div id="game-prompt-word" class="game-prompt-word" aria-live="polite"></div>
+      </div>
+
+      <div id="choices-grid" class="choices-grid" role="group" aria-label="Pick the matching picture"></div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 3: CELEBRATION SCREEN
+       ========================================== -->
+  <section id="screen-celebrate" class="screen" aria-label="Great Job!">
+    <div class="celebrate-card">
+      <div class="trophy-wrap" aria-hidden="true">
+        <span class="trophy-emoji">🏆</span>
+        <span class="trophy-glow"></span>
+      </div>
+
+      <h2 class="celebrate-title">Yay! Great Job!</h2>
+      <p id="celebrate-subtitle" class="celebrate-subtitle">You earned 5 stars!</p>
+
+      <div id="review-strip" class="review-strip" aria-label="Words you practiced"></div>
+
+      <div class="celebrate-actions">
+        <button id="btn-play-more" class="action-btn action-btn--primary" aria-label="Play More">
+          <span aria-hidden="true">▶</span>
+          <span>Play More</span>
+        </button>
+        <button id="btn-celebrate-home" class="action-btn action-btn--secondary" aria-label="Home">
+          <span aria-hidden="true">🏠</span>
+          <span>Home</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 4: ALL DONE (SESSION LIMIT WRAP-UP)
+       ========================================== -->
+  <section id="screen-all-done" class="screen" aria-label="All Done">
+    <div class="celebrate-card celebrate-card--calm">
+      <div class="all-done-moon" aria-hidden="true">🌙</div>
+      <h2 class="celebrate-title">Great Job Today!</h2>
+      <p class="celebrate-subtitle">Time for a cozy break.</p>
+      <div id="all-done-review" class="review-strip" aria-label="Words you practiced"></div>
+      <div class="celebrate-actions">
+        <button id="btn-all-done-home" class="action-btn action-btn--secondary" aria-label="Back to Home">
+          <span aria-hidden="true">🏠</span>
+          <span>Home</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SCREEN 5: MY STARS / WORD BOOK
+       ========================================== -->
+  <section id="screen-book" class="screen" aria-label="My Word Book">
+    <header class="top-bar top-bar--book">
+      <button id="btn-book-home" class="icon-btn icon-btn--home" aria-label="Go Home">
+        <span aria-hidden="true">🏠</span>
+      </button>
+
+      <h2 class="book-title">My Words</h2>
+
+      <div class="pill-btn pill-btn--stars pill-btn--static">
+        <span class="pill-icon" aria-hidden="true">⭐</span>
+        <span id="book-stars-text" class="pill-text">0/100</span>
+      </div>
+    </header>
+
+  <!-- Word Book pack tabs -->
+    <div id="book-pack-tabs" class="book-pack-tabs" role="tablist" aria-label="Choose word pack"></div>
+    <div id="book-filters" class="book-filters" role="tablist" aria-label="Filter words by topic"></div>
+    <div id="book-grid" class="book-grid" aria-label="Tap any picture to hear its word"></div>
+  </section>
+
+  <!-- ==========================================
+       PARENT SETTINGS DRAWER (HOLD GEAR 2s)
+       ========================================== -->
+  <div id="parent-backdrop" class="modal-backdrop" hidden>
+    <aside class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+      <div class="settings-header">
+        <h2 id="settings-heading">Parent Settings</h2>
+        <button id="btn-close-settings" class="close-btn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="settings-content">
+        <div class="setting-group">
+          <label class="setting-label" for="select-voice">English Voice</label>
+          <div class="voice-row">
+            <select id="select-voice" class="setting-select"></select>
+            <button id="btn-test-voice" class="small-btn" type="button">Test</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Hungarian Audio After Solved</span>
+          <div class="segmented" data-setting="hungarian">
+            <button type="button" class="seg-btn" data-value="false">No</button>
+            <button type="button" class="seg-btn" data-value="true">Yes</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="select-hu-voice">Hungarian Voice</label>
+          <div class="voice-row">
+            <select id="select-hu-voice" class="setting-select"></select>
+            <button id="btn-test-hu-voice" class="small-btn" type="button">Test</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Speech Speed</span>
+          <div class="segmented" data-setting="speed">
+            <button type="button" class="seg-btn" data-value="slow">Slow &amp; Clear</button>
+            <button type="button" class="seg-btn" data-value="normal">Normal</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Show Written Word</span>
+          <div class="segmented" data-setting="labelMode">
+            <button type="button" class="seg-btn" data-value="never">Never</button>
+            <button type="button" class="seg-btn" data-value="after">After Correct</button>
+            <button type="button" class="seg-btn" data-value="always">Always</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Questions Per Round</span>
+          <div class="segmented segmented--wrap" data-setting="roundLength">
+            <button type="button" class="seg-btn" data-value="5">5</button>
+            <button type="button" class="seg-btn" data-value="10">10</button>
+            <button type="button" class="seg-btn" data-value="20">20</button>
+            <button type="button" class="seg-btn" data-value="0">All</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Session Limit</span>
+          <div class="segmented segmented--wrap" data-setting="sessionLimit">
+            <button type="button" class="seg-btn" data-value="0">Unlimited</button>
+            <button type="button" class="seg-btn" data-value="1">1 Round</button>
+            <button type="button" class="seg-btn" data-value="2">2 Rounds</button>
+            <button type="button" class="seg-btn" data-value="3">3 Rounds</button>
+          </div>
+        </div>
+
+        <div class="setting-group setting-group--toggles">
+          <label class="toggle-row">
+            <span>Auto-play word at start</span>
+            <input type="checkbox" id="toggle-autoplay" />
+          </label>
+          <label class="toggle-row">
+            <span>Spoken praise ("Yay!")</span>
+            <input type="checkbox" id="toggle-praise" />
+          </label>
+          <label class="toggle-row">
+            <span>Sound effects</span>
+            <input type="checkbox" id="toggle-sfx" />
+          </label>
+        </div>
+
+        <div class="setting-group setting-group--progress">
+          <span class="setting-label">Progress Overview</span>
+          <p id="settings-progress-text" class="progress-summary">0 of 100 words learned</p>
+          <div id="settings-topic-bars" class="topic-bars"></div>
+        </div>
+
+        <div class="setting-group setting-group--danger">
+          <button id="btn-reset-progress" class="danger-btn" type="button">Reset Progress</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./vocab.js"></script>
+  <script src="./hints-hu.js"></script>
+  <script src="./movie-hints.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    (function () {
+      const backBtn = document.getElementById('btn-back-to-menu');
+      if (!backBtn) return;
+      backBtn.addEventListener('click', function (e) {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage('little-words:back-to-menu', '*');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

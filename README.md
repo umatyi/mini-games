@@ -1,16 +1,27 @@
-# Memory Match! 🎮
+# Play & Learn! 🎮
 
-A colorful, kid-friendly **Memory Card Flip** game built as a single `index.html` file — no external images, sound files, or setup needed!
+A colorful, kid-friendly mini-game hub hosted on GitHub Pages with two games on the main menu: **Memory Card Flip** and **Little Words**!
 
-## Features
+## Games Included
+
+### 🃏 Memory Card Flip
+Built right into [`index.html`](index.html) — no external images or sound files needed.
 - **3 Difficulty Levels:**
   - **Easy:** 6 cards (3 pairs) — great for toddlers
   - **Medium:** 12 cards (6 pairs)
   - **Hard:** 16 cards (8 pairs)
 - **6 Emoji Themes:** Animals 🐾, Vehicles 🚗, Space 🚀, Fruit 🍓, Dinosaurs 🦕, and Ocean 🐠 — each with its own colors and card backs.
 - **Smooth 3D Card Flips:** Big, easy-to-tap cards that work well on computers, tablets, and phones.
-- **Progress & Celebration:** Live **Moves** and **Pairs** counters, confetti celebration, a **"You did it!"** popup, and a big **Play Again!** button.
-- **Gentle Sound Effects:** Soft flip pop, happy match chime, quiet mismatch boop, and a celebration tune — with a clear **Sound On / Muted** toggle in the top-right corner.
+- **Progress & Celebration:** Live **Moves** and **Pairs** counters, confetti celebration, a **"You did it!"** popup, **Play Again!**, and **Back to Menu** buttons.
+- **Gentle Sound Effects:** Soft flip pop, happy match chime, quiet mismatch boop, and a celebration tune — with a clear **Sound On / Muted** toggle.
+
+### 🐻 Little Words
+Stored in [`little-words/`](little-words/) with 283 picture assets in [`little-words/images/`](little-words/images/).
+- **Listening Word Game:** Hear English words and tap the matching picture.
+- **Word Packs & Topics:** Choose round length (5, 10, 20, or All), optional Hungarian audio hints, and browse earned stars in the Word Book.
+- **Parent Settings:** Hold the gear icon for 2 seconds to adjust voices, speech speed, written word display, and session limits.
+- **Seamless Menu Return:** Includes a **← Back to Menu** button that returns straight to the main menu (both embedded inside `index.html` and when opened directly).
+- **Offline Preview Support:** `index.html` loads `./little-words/index.html` with all real photos when served over HTTP/HTTPS (GitHub Pages), and automatically falls back to an embedded copy with emoji artwork when opened in a standalone single-file preview.
 
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
@@ -19,8 +30,8 @@ A colorful, kid-friendly **Memory Card Flip** game built as a single `index.html
 4. Wait about a minute, then refresh the Pages screen — your live link will appear right at the top:
    `https://umatyi.github.io/memory-match-game/`
 
-## How to Customize (No Coding Needed!)
-Open `index.html` (you can even edit it right on GitHub by clicking the pencil icon!) and scroll down to:
+## How to Customize Memory Card Flip (No Coding Needed!)
+Open `index.html` and scroll down to:
 
 ```text
 ⭐ CUSTOMIZE YOUR GAME HERE! ⭐
