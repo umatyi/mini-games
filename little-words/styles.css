@@ -1521,3 +1521,135 @@ button:focus-visible {
   font-size: 0.95rem;
   font-weight: 800;
 }
+
+/* =====================================================================
+   iPhone 13 Landscape (~844x390) Single-Screen Layout
+   ===================================================================== */
+@media (orientation: landscape) and (max-height: 500px) {
+  body {
+    padding:
+      calc(4px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(6px + env(safe-area-inset-bottom, 0px))
+      calc(12px + env(safe-area-inset-left, 0px));
+  }
+
+  .screen {
+    min-height: calc(100dvh - 10px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  .top-bar,
+  .game-top-bar,
+  .home-header {
+    min-height: 36px;
+    padding: 4px 0;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .top-bar .icon-btn,
+  .game-top-bar .icon-btn,
+  .home-header .icon-btn,
+  .back-menu-btn,
+  .pill-btn {
+    min-height: 34px;
+    padding: 5px 11px;
+    font-size: 0.82rem;
+  }
+
+  /* Game screen: compact speaker bar + wide 3-card photo row */
+  .game-body {
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .speaker-stage {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .speaker-controls {
+    gap: 14px;
+  }
+
+  .speaker-btn {
+    width: 68px;
+    height: 68px;
+    border-width: 4px;
+    box-shadow: 0 5px 0 var(--blue-dark), 0 8px 16px rgba(72, 168, 255, 0.28);
+  }
+
+  .speaker-btn__icon {
+    font-size: 1.8rem;
+  }
+
+  .helper-btn {
+    width: 58px;
+    height: 58px;
+    border-width: 4px;
+    box-shadow: 0 5px 0 #CC8F00, 0 8px 14px rgba(255, 184, 0, 0.26);
+  }
+
+  .helper-btn__icon {
+    font-size: 1.35rem;
+  }
+
+  .helper-btn__text {
+    font-size: 0.62rem;
+  }
+
+  .word-label,
+  .word-pill,
+  .prompt-label {
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    padding: 6px 18px;
+  }
+
+  .choices-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2px 4px 4px;
+  }
+
+  .choice-card {
+    aspect-ratio: 4 / 3;
+    max-height: 196px;
+    padding: 8px;
+    border-width: 4px;
+    border-radius: 22px;
+    box-shadow: 0 6px 0 var(--card-shadow, #E9D3B0), 0 10px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  .choice-card:nth-child(3) {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .art-emoji {
+    font-size: clamp(2.8rem, 12vh, 4.8rem);
+  }
+
+  .home-content {
+    gap: 10px;
+    padding-top: 4px;
+    padding-bottom: 6px;
+  }
+
+  .home-hero,
+  .mascot-row {
+    gap: 10px;
+  }
+
+  .play-btn,
+  .home-play-btn {
+    padding: 12px 32px;
+    font-size: 1.15rem;
+  }
+}
+

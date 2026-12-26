@@ -578,6 +578,196 @@
         font-size: 1.12rem;
       }
     }
+
+    /* ---------------- iPhone 13 Landscape (~844x390) ---------------- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        padding:
+          calc(5px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(6px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+        justify-content: center;
+      }
+
+      .app {
+        max-width: 100%;
+        height: 100%;
+        gap: 5px;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .brand-badge {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        padding: 4px;
+      }
+
+      h1 {
+        font-size: 1.02rem;
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .top-actions {
+        flex-wrap: nowrap;
+        width: auto;
+        gap: 6px;
+      }
+
+      .pill-btn {
+        min-height: 30px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+
+      .controls-panel {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 10px;
+        border-radius: 14px;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .control-row {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+
+      .seg-btn {
+        font-size: 0.74rem;
+        padding: 4px 9px;
+      }
+
+      .mini-action {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+      }
+
+      .stage-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        border-radius: 20px;
+        padding: 8px 14px 8px;
+        gap: 6px;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .stage-meta {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+
+      .meta-pill {
+        font-size: 0.72rem;
+        padding: 3px 9px;
+      }
+
+      .explain-banner {
+        font-size: 0.8rem;
+        padding: 4px 12px;
+      }
+
+      #puzzle-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        justify-content: center;
+        gap: 10px !important;
+      }
+
+      .odd-grid {
+        max-width: 680px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .odd-grid--6 {
+        max-width: 480px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .odd-grid .tile-card {
+        max-height: 148px;
+        border-radius: 20px;
+        padding: 8px;
+      }
+
+      .odd-grid--6 .tile-card {
+        max-height: 104px;
+        border-radius: 16px;
+        padding: 6px;
+      }
+
+      .pattern-board {
+        flex-wrap: nowrap;
+        gap: 12px;
+      }
+
+      .seq-tile {
+        width: clamp(68px, 21vh, 96px);
+        max-height: 96px;
+        border-radius: 16px;
+        padding: 6px;
+      }
+
+      .pattern-board--2x2 {
+        grid-template-columns: repeat(2, 66px);
+        gap: 6px;
+      }
+
+      .pattern-board--3x3 {
+        grid-template-columns: repeat(3, 52px);
+        gap: 5px;
+      }
+
+      .pattern-board--2x2 .seq-tile,
+      .pattern-board--3x3 .seq-tile {
+        width: 100%;
+        max-height: none;
+        padding: 4px;
+        border-radius: 12px;
+      }
+
+      .choices-row {
+        flex-wrap: nowrap;
+        gap: 12px;
+      }
+
+      .choices-row .tile-card {
+        width: clamp(66px, 20vh, 92px);
+        max-height: 92px;
+        border-radius: 16px;
+        padding: 6px;
+      }
+
+      .stage-footer {
+        min-height: 36px;
+        flex-shrink: 0;
+      }
+
+      .next-btn {
+        padding: 6px 20px;
+        font-size: 0.92rem;
+      }
+    }
   </style>
 </head>
 <body>

@@ -548,6 +548,121 @@
       color: #a61e4d;
       border: 2px solid #ffc2d1;
     }
+
+    /* ---------------- iPhone 13 Landscape (~844x390) ---------------- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body {
+        padding:
+          calc(5px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(6px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+      }
+
+      .app {
+        max-width: 100%;
+        gap: 5px;
+      }
+
+      .top-bar {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .pill-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+
+      .title-block {
+        flex-direction: row;
+        justify-content: center;
+        gap: 10px;
+        margin-top: -2px;
+      }
+
+      .story-title {
+        font-size: 1.02rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meta-chip {
+        padding: 3px 9px;
+        font-size: 0.74rem;
+      }
+
+      .play-area {
+        gap: 6px;
+        justify-content: center;
+      }
+
+      .section-panel {
+        border-radius: 16px;
+        padding: 8px 10px 7px;
+        gap: 5px;
+      }
+
+      .panel-label {
+        font-size: 0.64rem;
+        line-height: 1;
+      }
+
+      .cards-grid {
+        flex-wrap: nowrap !important;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .slot,
+      .tray-card,
+      .cards-grid--3 .slot,
+      .cards-grid--3 .tray-card,
+      .cards-grid--4 .slot,
+      .cards-grid--4 .tray-card,
+      .cards-grid--5 .slot,
+      .cards-grid--5 .tray-card {
+        width: clamp(68px, 21vh, 92px);
+        max-height: 92px;
+        border-radius: 16px;
+        padding: 3px;
+      }
+
+      .slot-num {
+        min-width: 20px;
+        height: 20px;
+        font-size: 0.68rem;
+        top: -8px;
+      }
+
+      .win-banner {
+        padding: 4px 12px;
+        font-size: 0.8rem;
+      }
+
+      .controls-bar {
+        max-width: 560px;
+        gap: 8px;
+      }
+
+      .action-btn {
+        min-height: 36px;
+        padding: 5px 10px;
+        border-radius: 14px;
+        font-size: 0.82rem;
+        box-shadow: 0 3px 0 rgba(43, 45, 66, 0.11);
+      }
+
+      .action-btn--hint {
+        box-shadow: 0 3px 0 #c97f00;
+      }
+
+      .action-btn--next {
+        box-shadow: 0 3px 0 var(--green-dark);
+      }
+    }
   </style>
 </head>
 <body>
