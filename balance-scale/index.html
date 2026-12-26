@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#eef9f2" />
+  <title>Balance Scale Lab</title>
+  <style>
+    :root {
+      --bg-top: #eef9f2;
+      --bg-bottom: #fff6e6;
+      --surface: #ffffff;
+      --text-main: #2a332e;
+      --text-muted: #5a6960;
+      --wood: #c78a4e;
+      --wood-dark: #875424;
+      --pan: #f2e2c4;
+      --pan-edge: #b07a42;
+      --green: #28c76f;
+      --green-dark: #178a49;
+      --amber: #ff9f1c;
+      --amber-dark: #c97200;
+      --blue: #228be6;
+      --blue-dark: #1864ab;
+      --tilt: 0deg;
+      --font-family: "Nunito", "Quicksand", "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      font-family: var(--font-family);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding:
+        calc(10px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Top Bar ---------------- */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .top-left,
+    .top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 2px solid rgba(42, 51, 46, 0.1);
+      background: var(--surface);
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(42, 51, 46, 0.1);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(42, 51, 46, 0.1); }
+    .pill-btn.is-muted { background: #ffe8eb; color: #a61e4d; }
+    .pill-btn.is-on { background: #e6faee; border-color: #28c76f; color: #126b38; }
+    .pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .tier-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tier-dot--easy { background: #28c76f; }
+    .tier-dot--medium { background: #ff9f1c; }
+    .tier-dot--hard { background: #9b5de5; }
+
+    /* ---------------- Workspace (Portrait default: stacked; Landscape: side-by-side!) ---------------- */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scale-column {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- Rule Card (for Hard early algebra) ---------------- */
+    .rule-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #f3f0ff;
+      border: 2px solid #c5b3ff;
+      box-shadow: 0 3px 0 rgba(121, 80, 242, 0.16);
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #4b2fa6;
+      flex-shrink: 0;
+    }
+    .rule-card[hidden] { display: none !important; }
+    .rule-card svg { width: 28px; height: 28px; }
+
+    /* ---------------- Status / Title ---------------- */
+    .stage-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .level-title {
+      margin: 0;
+      font-size: clamp(1.12rem, 4.2vw, 1.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .balance-status {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .balance-status.is-balanced {
+      background: #d3f9d8;
+      color: #176b2c;
+      box-shadow: 0 0 0 3px rgba(40, 199, 111, 0.25);
+    }
+
+    /* ---------------- Seesaw Balance Scale ---------------- */
+    .scale-stage {
+      flex: 1 1 auto;
+      min-height: 170px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 0 10px;
+    }
+
+    .scale-assembly {
+      position: relative;
+      width: min(100%, 340px);
+      height: 204px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* Wooden Base & Fulcrum Triangle */
+    .scale-base {
+      position: absolute;
+      bottom: 0;
+      width: 150px;
+      height: 16px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #b87b44 0%, #875424 100%);
+      box-shadow: 0 4px 0 #5c3614;
+    }
+
+    .scale-pillar {
+      position: absolute;
+      bottom: 14px;
+      width: 0;
+      height: 0;
+      border-left: 26px solid transparent;
+      border-right: 26px solid transparent;
+      border-bottom: 92px solid #a86f38;
+      filter: drop-shadow(0 4px 0 rgba(0,0,0,0.12));
+    }
+
+    /* Rotating Beam with spring physics! */
+    .beam-wrap {
+      position: absolute;
+      bottom: 98px;
+      left: 50%;
+      width: 72%;
+      height: 16px;
+      margin-left: -36%;
+      transform-origin: center center;
+      transform: rotate(var(--tilt));
+      transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 3;
+    }
+
+    .beam {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e0a66c 0%, var(--wood) 60%, var(--wood-dark) 100%);
+      border: 2.5px solid #6b4118;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+
+    /* Center Pivot Jewel */
+    .pivot-jewel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3bf, #ffad1f 70%, #b86f00);
+      border: 3px solid #6b4118;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+      z-index: 6;
+    }
+
+    .pivot-jewel.is-balanced {
+      background: radial-gradient(circle at 35% 35%, #e6faee, #28c76f 70%, #178a49);
+      box-shadow: 0 0 0 8px rgba(40, 199, 111, 0.35), 0 0 22px rgba(40, 199, 111, 0.9);
+    }
+
+    /* Hanging Pan Assemblies (counter-rotated so pans always stay level!) */
+    .pan-anchor {
+      position: absolute;
+      top: 50%;
+      width: 0;
+      height: 0;
+      z-index: 4;
+    }
+    .pan-anchor--left { left: 12px; }
+    .pan-anchor--right { right: 12px; }
+
+    .pan-leveler {
+      position: absolute;
+      top: 0;
+      left: -56px;
+      width: 112px;
+      transform-origin: center 0;
+      transform: rotate(calc(var(--tilt) * -1));
+      transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pan-strings {
+      width: 84px;
+      height: 46px;
+      position: relative;
+      pointer-events: none;
+    }
+
+    .pan-strings svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pan-items {
+      position: absolute;
+      bottom: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 104px;
+      display: flex;
+      flex-wrap: wrap-reverse;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      min-height: 36px;
+      z-index: 5;
+    }
+
+    .pan-item-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+
+    .pan-item-btn:active { transform: scale(0.86); }
+    .pan-item-btn--locked { cursor: default; }
+
+    .bs-item-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+    }
+
+    .pan-tray {
+      width: 108px;
+      height: 14px;
+      border-radius: 4px 4px 16px 16px;
+      background: linear-gradient(180deg, #fff5df 0%, var(--pan) 55%, var(--pan-edge) 100%);
+      border: 2.5px solid #875424;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+
+    .pan-weight-tag {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #2a332e;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .pan-weight-tag[hidden] { display: none !important; }
+
+    /* ---------------- Item Tray ---------------- */
+    .tray-panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      border-radius: 22px;
+      padding: 10px 10px 9px;
+      box-shadow: 0 6px 18px rgba(42, 51, 46, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tray-label {
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .tray-grid {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tray-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 17px;
+      border: 3px solid #e4ece6;
+      background: #ffffff;
+      padding: 5px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 rgba(42, 51, 46, 0.1);
+      transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .tray-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(42, 51, 46, 0.1);
+    }
+
+    .tray-btn.is-used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .tray-btn.is-hint {
+      border-color: #ffd43b;
+      box-shadow: 0 0 0 5px rgba(255, 212, 59, 0.65), 0 4px 0 #c98600;
+      animation: hintPulse 0.85s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* ---------------- Bottom Controls ---------------- */
+    .controls-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 46px;
+      padding: 8px;
+      border: 0;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .action-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .action-btn:active { transform: translateY(3px); }
+
+    .action-btn--hint {
+      background: linear-gradient(180deg, #ffd43b 0%, #ffad1f 100%);
+      color: #4a2d00;
+      box-shadow: 0 4px 0 #c97f00;
+    }
+    .action-btn--reset {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid rgba(42, 51, 46, 0.1);
+      box-shadow: 0 4px 0 rgba(42, 51, 46, 0.11);
+    }
+    .action-btn--next {
+      background: linear-gradient(180deg, #43d681 0%, #28c76f 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    /* ---------------- LANDSCAPE MODE (iPhone 13: ~844×390!) ---------------- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body {
+        padding:
+          calc(6px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(8px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+      }
+
+      .app { gap: 6px; }
+      .top-bar { flex-wrap: nowrap; }
+      .pill-btn { min-height: 32px; padding: 4px 10px; font-size: 0.78rem; }
+
+      .workspace {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .scale-column {
+        flex: 1 1 auto;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .level-title { font-size: 1.05rem; }
+      .scale-stage { min-height: 0; padding-bottom: 4px; }
+      .scale-assembly { width: min(100%, 380px); height: 175px; }
+      .beam-wrap { bottom: 88px; }
+      .scale-pillar { border-bottom-width: 82px; }
+
+      .side-column {
+        width: 248px;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .tray-panel { padding: 8px; }
+      .tray-grid { gap: 6px; }
+      .tray-btn { width: 52px; height: 52px; border-radius: 14px; }
+      .action-btn { min-height: 40px; font-size: 0.84rem; padding: 6px; }
+    }
+
+    /* ---------------- Modals (Level Picker) ---------------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 51, 46, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.is-visible { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: min(100%, 360px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 0 rgba(42, 51, 46, 0.14), 0 24px 48px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .picker-header { display: flex; align-items: center; justify-content: space-between; }
+    .picker-title { margin: 0; font-size: 1.2rem; font-weight: 900; }
+    .picker-close { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #eef2ef; font-size: 1.1rem; font-weight: 900; cursor: pointer; }
+
+    .tier-section { display: flex; flex-direction: column; gap: 5px; }
+    .tier-heading { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .picker-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+
+    .lvl-chip {
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid rgba(42, 51, 46, 0.1);
+      background: #f8fbf9;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .lvl-chip.is-active { background: var(--amber); color: #ffffff; border-color: var(--amber-dark); }
+    .lvl-chip.is-solved { background: #e6faee; border-color: #28c76f; color: #126b38; }
+    .lvl-star { position: absolute; top: -5px; right: -4px; width: 13px; height: 13px; }
+
+    .reset-prog-btn {
+      min-height: 40px;
+      border-radius: 999px;
+      background: #fff0f3;
+      color: #a61e4d;
+      border: 2px solid #ffc2d1;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Menu</span>
+        </a>
+        <button id="btn-open-picker" class="pill-btn" type="button" aria-label="Choose level">
+          <span class="tier-dot tier-dot--easy" id="tier-dot"></span>
+          <span id="level-label">Lv 1</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="top-right">
+        <button id="btn-show-weights" class="pill-btn is-off" type="button" aria-pressed="false">
+          <span id="weights-label">Weights: OFF</span>
+        </button>
+        <button id="btn-mute" class="pill-btn" type="button" aria-pressed="false" aria-label="Toggle sound">
+          <svg id="mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="scale-column">
+        <div class="stage-header">
+          <h1 class="level-title" id="level-title">Match the Apple</h1>
+          <div class="balance-status" id="balance-status">Tap items to balance the scale!</div>
+        </div>
+
+        <div class="rule-card" id="rule-card" hidden></div>
+
+        <div class="scale-stage">
+          <div class="scale-assembly">
+            <div class="beam-wrap" id="beam-wrap">
+              <div class="beam"></div>
+              <div class="pivot-jewel" id="pivot-jewel"></div>
+
+              <!-- Left Pan (Target) -->
+              <div class="pan-anchor pan-anchor--left">
+                <div class="pan-leveler">
+                  <div class="pan-items" id="left-pan-items"></div>
+                  <div class="pan-strings">
+                    <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+                      <line x1="50" y1="0" x2="10" y2="50" stroke="#875424" stroke-width="3"/>
+                      <line x1="50" y1="0" x2="90" y2="50" stroke="#875424" stroke-width="3"/>
+                    </svg>
+                  </div>
+                  <div class="pan-tray">
+                    <span class="pan-weight-tag" id="left-weight-tag" hidden>0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Pan (Player) -->
+              <div class="pan-anchor pan-anchor--right">
+                <div class="pan-leveler">
+                  <div class="pan-items" id="right-pan-items"></div>
+                  <div class="pan-strings">
+                    <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+                      <line x1="50" y1="0" x2="10" y2="50" stroke="#875424" stroke-width="3"/>
+                      <line x1="50" y1="0" x2="90" y2="50" stroke="#875424" stroke-width="3"/>
+                    </svg>
+                  </div>
+                  <div class="pan-tray">
+                    <span class="pan-weight-tag" id="right-weight-tag" hidden>0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="scale-pillar"></div>
+            <div class="scale-base"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-column">
+        <section class="tray-panel" aria-label="Weights tray">
+          <span class="tray-label">Tap to add to right pan</span>
+          <div class="tray-grid" id="tray-grid"></div>
+        </section>
+
+        <div class="controls-bar">
+          <button id="btn-hint" class="action-btn action-btn--hint" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"/><path d="M10 22h4"/>
+              <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z" fill="currentColor" fill-opacity="0.22"/>
+            </svg>
+            <span>Hint</span>
+          </button>
+
+          <button id="btn-reset" class="action-btn action-btn--reset" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset</span>
+          </button>
+
+          <button id="btn-next" class="action-btn action-btn--next" type="button">
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Level Picker Modal -->
+  <div id="picker-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-card">
+      <div class="picker-header">
+        <h2 id="picker-title" class="picker-title">Levels (36)</h2>
+        <button id="btn-close-picker" class="picker-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="picker-content" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <button id="btn-reset-progress" class="reset-prog-btn" type="button">Reset Saved Progress</button>
+    </div>
+  </div>
+
+  <script src="./svg-items.js"></script>
+  <script src="./levels.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const { renderItem, getWeight } = window.BalanceItems;
+      const { TIER_INFO, LEVELS } = window.BalanceLevels;
+
+      /* ---------------- iOS-Safe Web Audio ---------------- */
+      class ScaleSound {
+        constructor() { this.ctx = null; this.muted = false; this._unlocked = false; }
+        unlock() {
+          if (typeof navigator !== "undefined" && navigator.audioSession && navigator.audioSession.type !== "playback") {
+            try { navigator.audioSession.type = "playback"; } catch (_) {}
+          }
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && (this.ctx.state === "suspended" || this.ctx.state === "interrupted")) {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this._unlocked) {
+            this._unlocked = true;
+            try {
+              const buf = this.ctx.createBuffer(1, 1, 22050);
+              const src = this.ctx.createBufferSource();
+              src.buffer = buf; src.connect(this.ctx.destination); src.start(0);
+            } catch (_) {}
+          }
+        }
+        tone(f1, f2, dur, type = "sine", peak = 0.12) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        }
+        clunk() { this.tone(240, 140, 0.09, "triangle", 0.13); }
+        remove() { this.tone(300, 210, 0.07, "sine", 0.09); }
+        tip() { this.tone(180, 220, 0.06, "sine", 0.045); }
+        hint() {
+          this.tone(660, 880, 0.14, "sine", 0.1);
+          setTimeout(() => this.tone(880, 1080, 0.16, "sine", 0.09), 100);
+        }
+        balance() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            setTimeout(() => this.tone(n, n, 0.28, "triangle", 0.14), i * 90);
+          });
+        }
+      }
+      const sound = new ScaleSound();
+      ["touchstart", "pointerdown", "click"].forEach((evt) => {
+        document.addEventListener(evt, () => sound.unlock(), { capture: true, passive: true });
+      });
+
+      /* ---------------- Confetti ---------------- */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRaf = null;
+      function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+      resizeConfetti();
+      window.addEventListener("resize", resizeConfetti);
+
+      function launchConfetti() {
+        const colors = ["#28c76f", "#ffd43b", "#ff922b", "#228be6", "#f06595", "#9775fa"];
+        confettiPieces = Array.from({ length: 75 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * 120,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          size: 7 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          opacity: 1
+        }));
+        if (!confettiRaf) animateConfetti();
+      }
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = 0;
+        for (const p of confettiPieces) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          if (p.y > window.innerHeight * 0.72) p.opacity -= 0.025;
+          if (p.opacity > 0.02 && p.y < window.innerHeight + 30) {
+            active++;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, p.opacity);
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            confettiCtx.restore();
+          }
+        }
+        if (active > 0) confettiRaf = requestAnimationFrame(animateConfetti);
+        else { confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiRaf = null; }
+      }
+      function stopConfetti() {
+        if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+        confettiPieces = [];
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      /* ---------------- State & Progress ---------------- */
+      const STORAGE_KEY = "balanceScaleSolved";
+      const solvedIds = new Set();
+      try {
+        JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").forEach((id) => solvedIds.add(id));
+      } catch (_) {}
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedIds])); } catch (_) {}
+      }
+
+      const els = {
+        levelTitle: document.getElementById("level-title"),
+        levelLabel: document.getElementById("level-label"),
+        tierDot: document.getElementById("tier-dot"),
+        balanceStatus: document.getElementById("balance-status"),
+        ruleCard: document.getElementById("rule-card"),
+        leftPanItems: document.getElementById("left-pan-items"),
+        rightPanItems: document.getElementById("right-pan-items"),
+        leftWeightTag: document.getElementById("left-weight-tag"),
+        rightWeightTag: document.getElementById("right-weight-tag"),
+        pivotJewel: document.getElementById("pivot-jewel"),
+        trayGrid: document.getElementById("tray-grid"),
+        btnShowWeights: document.getElementById("btn-show-weights"),
+        weightsLabel: document.getElementById("weights-label"),
+        btnHint: document.getElementById("btn-hint"),
+        btnReset: document.getElementById("btn-reset"),
+        btnNext: document.getElementById("btn-next"),
+        btnMute: document.getElementById("btn-mute"),
+        muteSvg: document.getElementById("mute-svg"),
+        btnBack: document.getElementById("btn-back-to-menu"),
+        btnOpenPicker: document.getElementById("btn-open-picker"),
+        btnClosePicker: document.getElementById("btn-close-picker"),
+        pickerOverlay: document.getElementById("picker-overlay"),
+        pickerContent: document.getElementById("picker-content"),
+        btnResetProgress: document.getElementById("btn-reset-progress")
+      };
+
+      let levelIdx = 0;
+      let level = null;
+      let placedIndices = []; // indices into level.tray currently on the right pan
+      let showWeights = false;
+      let hintTrayIdx = null;
+      let balanceTimer = null;
+      let celebrated = false;
+      let lastTiltSign = 0;
+
+      function sumWeights(ids) {
+        return ids.reduce((acc, id) => acc + getWeight(id), 0);
+      }
+
+      function findSolutionSubset(target) {
+        let sol = null;
+        function dfs(i, rem, chosen) {
+          if (rem === 0) { sol = chosen.slice(); return true; }
+          if (rem < 0 || i >= level.tray.length) return false;
+          chosen.push(i);
+          if (dfs(i + 1, rem - getWeight(level.tray[i]), chosen)) return true;
+          chosen.pop();
+          return dfs(i + 1, rem, chosen);
+        }
+        dfs(0, target, []);
+        return sol || [];
+      }
+
+      function updateScalePhysics() {
+        const leftW = sumWeights(level.left);
+        const rightW = sumWeights(placedIndices.map((idx) => level.tray[idx]));
+        const diff = rightW - leftW; // positive => right is heavier (tilt clockwise +deg)
+        const deg = Math.max(-18, Math.min(18, diff * 4.5));
+        document.documentElement.style.setProperty("--tilt", `${deg}deg`);
+
+        const sign = diff === 0 ? 0 : diff > 0 ? 1 : -1;
+        if (sign !== lastTiltSign && placedIndices.length > 0 && sign !== 0) {
+          sound.tip();
+        }
+        lastTiltSign = sign;
+
+        els.leftWeightTag.hidden = !showWeights;
+        els.rightWeightTag.hidden = !showWeights;
+        els.leftWeightTag.textContent = level.left.some((id) => id.startsWith("mystery_")) ? "?" : String(leftW);
+        els.rightWeightTag.textContent = String(rightW);
+
+        if (balanceTimer) { clearTimeout(balanceTimer); balanceTimer = null; }
+
+        if (diff === 0 && placedIndices.length > 0) {
+          els.pivotJewel.classList.add("is-balanced");
+          els.balanceStatus.classList.add("is-balanced");
+          els.balanceStatus.textContent = "Perfectly Balanced!";
+
+          if (!celebrated) {
+            balanceTimer = setTimeout(() => {
+              const curLeft = sumWeights(level.left);
+              const curRight = sumWeights(placedIndices.map((idx) => level.tray[idx]));
+              if (curLeft === curRight && placedIndices.length > 0 && !celebrated) {
+                celebrated = true;
+                solvedIds.add(level.id);
+                saveProgress();
+                sound.balance();
+                launchConfetti();
+              }
+            }, 800);
+          }
+        } else {
+          els.pivotJewel.classList.remove("is-balanced");
+          els.balanceStatus.classList.remove("is-balanced");
+          if (placedIndices.length === 0) {
+            els.balanceStatus.textContent = "Tap items to balance the scale!";
+          } else if (diff < 0) {
+            els.balanceStatus.textContent = "Add a little more weight!";
+          } else {
+            els.balanceStatus.textContent = "Too heavy! Tap an item on the pan to remove.";
+          }
+        }
+      }
+
+      function renderRuleCard() {
+        if (!level.rule) {
+          els.ruleCard.hidden = true;
+          els.ruleCard.innerHTML = "";
+          return;
+        }
+        els.ruleCard.hidden = false;
+        const leftHtml = level.rule.left.map((id) => renderItem(id, { showWeight: false })).join("+");
+        const rightHtml = level.rule.right.map((id) => renderItem(id, { showWeight: false })).join("+");
+        els.ruleCard.innerHTML = `<span>Rule:</span>${leftHtml}<span>=</span>${rightHtml}`;
+      }
+
+      function render() {
+        els.levelTitle.textContent = level.title;
+        const tierCap = level.tier.charAt(0).toUpperCase() + level.tier.slice(1);
+        els.levelLabel.textContent = `Lv ${level.id} · ${tierCap}`;
+        els.tierDot.className = `tier-dot tier-dot--${level.tier}`;
+
+        // Left pan (fixed target)
+        els.leftPanItems.innerHTML = level.left
+          .map((id) => `<span class="pan-item-btn pan-item-btn--locked">${renderItem(id, { showWeight: showWeights })}</span>`)
+          .join("");
+
+        // Right pan (player items — tap to remove!)
+        els.rightPanItems.innerHTML = "";
+        placedIndices.forEach((trayIdx, pos) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pan-item-btn";
+          btn.setAttribute("aria-label", "Remove item from scale");
+          btn.innerHTML = renderItem(level.tray[trayIdx], { showWeight: showWeights });
+          btn.addEventListener("click", () => {
+            sound.remove();
+            placedIndices.splice(pos, 1);
+            hintTrayIdx = null;
+            celebrated = false;
+            render();
+          });
+          els.rightPanItems.appendChild(btn);
+        });
+
+        // Tray
+        const usedSet = new Set(placedIndices);
+        els.trayGrid.innerHTML = "";
+        level.tray.forEach((id, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tray-btn";
+          if (usedSet.has(idx)) {
+            btn.classList.add("is-used");
+            btn.disabled = true;
+          }
+          if (hintTrayIdx === idx) btn.classList.add("is-hint");
+          btn.innerHTML = renderItem(id, { showWeight: showWeights });
+          btn.setAttribute("aria-label", `Add ${id}`);
+          btn.addEventListener("click", () => {
+            if (usedSet.has(idx)) return;
+            sound.clunk();
+            placedIndices.push(idx);
+            hintTrayIdx = null;
+            render();
+          });
+          els.trayGrid.appendChild(btn);
+        });
+
+        renderRuleCard();
+        updateScalePhysics();
+      }
+
+      function loadLevel(idx) {
+        stopConfetti();
+        if (balanceTimer) { clearTimeout(balanceTimer); balanceTimer = null; }
+        levelIdx = (idx + LEVELS.length) % LEVELS.length;
+        level = LEVELS[levelIdx];
+        placedIndices = [];
+        hintTrayIdx = null;
+        celebrated = false;
+        lastTiltSign = 0;
+        render();
+      }
+
+      /* ---------------- Controls ---------------- */
+      els.btnShowWeights.addEventListener("click", () => {
+        sound.clunk();
+        showWeights = !showWeights;
+        els.btnShowWeights.classList.toggle("is-on", showWeights);
+        els.btnShowWeights.classList.toggle("is-off", !showWeights);
+        els.btnShowWeights.setAttribute("aria-pressed", String(showWeights));
+        els.weightsLabel.textContent = `Weights: ${showWeights ? "ON" : "OFF"}`;
+        render();
+      });
+
+      els.btnHint.addEventListener("click", () => {
+        const target = sumWeights(level.left);
+        const sol = findSolutionSubset(target);
+        const usedSet = new Set(placedIndices);
+        const nextAdd = sol.find((idx) => !usedSet.has(idx));
+        if (typeof nextAdd === "number") {
+          hintTrayIdx = nextAdd;
+          sound.hint();
+          render();
+        } else if (placedIndices.length > 0 && sumWeights(placedIndices.map((i) => level.tray[i])) > target) {
+          els.balanceStatus.textContent = "Remove an extra item on the right pan!";
+          sound.hint();
+        }
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        sound.remove();
+        loadLevel(levelIdx);
+      });
+
+      els.btnNext.addEventListener("click", () => {
+        sound.clunk();
+        loadLevel(levelIdx + 1);
+      });
+
+      els.btnMute.addEventListener("click", () => {
+        sound.muted = !sound.muted;
+        els.btnMute.classList.toggle("is-muted", sound.muted);
+        els.btnMute.setAttribute("aria-pressed", String(sound.muted));
+        els.muteSvg.innerHTML = sound.muted
+          ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`
+          : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>`;
+      });
+
+      function renderPicker() {
+        els.pickerContent.innerHTML = TIER_INFO.map((t) => {
+          const list = LEVELS.filter((l) => l.tier === t.id);
+          const done = list.filter((l) => solvedIds.has(l.id)).length;
+          return `
+            <div class="tier-section">
+              <div class="tier-heading">
+                <span class="tier-dot" style="background:${t.color}"></span>
+                <span>${t.label} (${done}/${list.length})</span>
+              </div>
+              <div class="picker-grid">
+                ${list.map((l) => {
+                  const idx = l.id - 1;
+                  const cls = [
+                    "lvl-chip",
+                    idx === levelIdx ? "is-active" : "",
+                    solvedIds.has(l.id) ? "is-solved" : ""
+                  ].join(" ");
+                  const star = solvedIds.has(l.id)
+                    ? `<svg class="lvl-star" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.5 9,9" fill="#FFC928" stroke="#C48B00" stroke-width="1.5"/></svg>`
+                    : "";
+                  return `<button type="button" class="${cls}" data-idx="${idx}">${l.id}${star}</button>`;
+                }).join("")}
+              </div>
+            </div>`;
+        }).join("");
+
+        els.pickerContent.querySelectorAll(".lvl-chip").forEach((b) => {
+          b.addEventListener("click", () => {
+            sound.clunk();
+            els.pickerOverlay.classList.remove("is-visible");
+            loadLevel(Number(b.dataset.idx));
+          });
+        });
+      }
+
+      els.btnOpenPicker.addEventListener("click", () => {
+        sound.clunk();
+        renderPicker();
+        els.pickerOverlay.classList.add("is-visible");
+      });
+      els.btnClosePicker.addEventListener("click", () => els.pickerOverlay.classList.remove("is-visible"));
+      els.pickerOverlay.addEventListener("click", (e) => {
+        if (e.target === els.pickerOverlay) els.pickerOverlay.classList.remove("is-visible");
+      });
+      els.btnResetProgress.addEventListener("click", () => {
+        if (!window.confirm("Reset all saved Balance Scale stars?")) return;
+        solvedIds.clear();
+        saveProgress();
+        renderPicker();
+      });
+
+      els.btnBack.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage("balance-scale:back-to-menu", "*");
+        }
+      });
+
+      const firstUnsolved = LEVELS.findIndex((l) => !solvedIds.has(l.id));
+      loadLevel(firstUnsolved >= 0 ? firstUnsolved : 0);
+    })();
+  </script>
+</body>
+</html>

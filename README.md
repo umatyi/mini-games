@@ -1,6 +1,6 @@
 # Play & Learn! 🎮
 
-A colorful, kid-friendly mini-game hub hosted on GitHub Pages with two games on the main menu: **Memory Card Flip** and **Little Words**!
+A colorful, kid-friendly mini-game hub hosted on GitHub Pages with 8 games on the main menu!
 
 ## Games Included
 
@@ -66,6 +66,16 @@ Stored in [`sequence-builder/`](sequence-builder/) as three neat, organized file
   - **Medium (12 stories, 4 cards, ages 3.5–4.5):** Butterfly lifecycle, morning routine, baking a cake, morning to night, sandwich, pizza, ice cream cone, soup, moon phases, fish tank, garden, hatching day.
   - **Hard (8 stories, 5 cards, ages 4.5+):** Melting snowman, wheat to bread, rain to rainbow, building a house, rocket to space, tree seasons, melting candle, painting a picture.
 - **Tap-to-Place & Gentle Auto-Check:** Tapping a card pops it into the next numbered slot; tapping a slot sends it back down. Right cards glow green and lock; wrong cards wobble and bounce back down. Winning triggers confetti, happy chime, and a mini storyboard replay (`1 → 2 → 3...`), plus **Hint**, **Reset**, **Next**, **Stories Picker** (`Shuffle` & `Reset Progress`), iOS-safe audio, and **← Back to Menu**.
+
+### ⚖️ Balance Scale Lab
+Stored in [`balance-scale/`](balance-scale/) as three neat, organized files (`index.html`, `svg-items.js`, and `levels.js`) — zero flat emojis, zero external image downloads, built for **iPhone 13 portrait (`390×844`) AND landscape (`844×390`)** single-screen play!
+- **Custom Vector SVG Scale & Weights (`svg-items.js`):** Wooden seesaw beam with bouncy spring-tilt physics, hanging pans that always stay level, glowing center balance indicator, plus illustrated marbles, blocks, apples, oranges, toy bears, melons, numbered brass weights, and mystery boxes.
+- **36 Verified Puzzles (`levels.js`):**
+  - **Easy (1–12, ages 2.5–3.5):** Simple 1-to-1 and basic grouping matches.
+  - **Medium (13–24, ages 3.5–4.5):** Mixed combinations requiring 2–3 different weights to level the scale.
+  - **Hard (25–36, ages 4.5+):** Visual early-algebra substitution rule cards (e.g. `1 Orange = 2 Apples`) and mystery boxes.
+- **Portrait & Landscape Responsive:** Rotating mid-level keeps all placed items on the scale and smoothly rearranges the layout to fit on one screen with safe-area padding on all four edges.
+- **Kid-Friendly Controls:** Tap-to-add / tap-to-remove, **Weights ON/OFF** numeric hint toggle, **Hint**, **Reset**, **Next**, **Levels Picker** with saved stars (`Reset Progress`), iOS-safe gentle sounds + mute toggle, and **← Back to Menu**.
 
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
