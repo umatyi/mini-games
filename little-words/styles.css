@@ -175,6 +175,32 @@ button:focus-visible {
   background: #FFF9EE;
 }
 
+@media (max-width: 440px) {
+  .top-bar--start {
+    gap: 6px;
+  }
+
+  .top-bar__left {
+    gap: 6px;
+  }
+
+  .pill-btn--menu {
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    min-height: 40px;
+  }
+
+  .pill-btn--stars {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    min-height: 40px;
+  }
+
+  .top-bar--start .brand-badge {
+    display: none;
+  }
+}
+
 .start-options-row {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-words-v9';
+const CACHE_NAME = 'little-words-v10';
 const ASSETS = [
   './',
   './index.html',

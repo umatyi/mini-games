@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#eef2ff" />
   <title>Odd One Out &amp; Pattern Finder</title>
   <style>
     :root {
@@ -31,17 +33,19 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: var(--font-family);
       color: var(--text-main);
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
 
     body {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 12px 28px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
     }
 
     #confetti-canvas {
@@ -484,6 +488,96 @@
     }
     .next-btn[hidden] { display: none !important; }
     .next-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--green-dark); }
+
+    @media (max-width: 440px) {
+      .app {
+        gap: 9px;
+      }
+      .brand-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        padding: 5px;
+      }
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+        gap: 6px;
+      }
+      .pill-btn {
+        padding: 7px 10px;
+        font-size: 0.82rem;
+        min-height: 38px;
+      }
+      .controls-panel {
+        padding: 8px;
+        gap: 7px;
+        border-radius: 18px;
+      }
+      .seg-btn {
+        font-size: 0.8rem;
+        padding: 6px 11px;
+      }
+      #tier-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+      #tier-row .seg-btn {
+        justify-content: center;
+      }
+      .stage-card {
+        padding: 13px 10px 14px;
+        border-radius: 24px;
+        gap: 11px;
+        min-height: 310px;
+      }
+      .odd-grid {
+        max-width: 310px;
+        gap: 11px;
+      }
+      .odd-grid--6 {
+        max-width: 268px;
+        gap: 9px;
+      }
+      .tile-card {
+        padding: 8px;
+        border-radius: 20px;
+      }
+      .pattern-board {
+        gap: 6px;
+      }
+      .seq-tile {
+        width: clamp(58px, 16vw, 72px);
+        border-radius: 15px;
+        padding: 5px;
+      }
+      .pattern-board--2x2 {
+        grid-template-columns: repeat(2, 90px);
+        gap: 8px;
+      }
+      .pattern-board--3x3 {
+        grid-template-columns: repeat(3, 74px);
+        gap: 6px;
+      }
+      .choices-row {
+        gap: 8px;
+      }
+      .choices-row .tile-card {
+        width: 76px;
+        border-radius: 16px;
+        padding: 6px;
+      }
+      .stage-footer {
+        min-height: 48px;
+      }
+      .next-btn {
+        padding: 11px 28px;
+        font-size: 1.12rem;
+      }
+    }
   </style>
 </head>
 <body>
