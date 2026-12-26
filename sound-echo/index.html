@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sound &amp; Rhythm Echo — Play &amp; Learn!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #f5f0ff;
+      --bg-b: #fff3e6;
+      --surface: #ffffff;
+      --ink: #242442;
+      --muted: #65658a;
+      --green: #28c76f;
+      --green-dark: #18914d;
+      --amber: #ffad1f;
+      --amber-dark: #c97f00;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-a) 0%, #f0f9ff 50%, var(--bg-b) 100%);
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        calc(10px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Header ---------------- */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(36, 36, 66, 0.1);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(36, 36, 66, 0.1);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(36, 36, 66, 0.1); }
+    .pill-btn.is-muted { background: #ffe8eb; color: #a61e4d; }
+    .pill-btn.is-active {
+      background: linear-gradient(180deg, #ffd43b 0%, var(--amber) 100%);
+      color: #4a2d00;
+      border-color: var(--amber-dark);
+      box-shadow: 0 3px 0 var(--amber-dark);
+    }
+    .pill-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    /* ---------------- Mode Tabs & Stats ---------------- */
+    .mode-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      flex: 1;
+      max-width: 150px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      border: 2px solid rgba(36, 36, 66, 0.1);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(36, 36, 66, 0.08);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .mode-btn.is-selected[data-mode="easy"] { background: #28c76f; color: #fff; border-color: #18914d; box-shadow: 0 3px 0 #18914d; }
+    .mode-btn.is-selected[data-mode="medium"] { background: #ff9f1c; color: #fff; border-color: #c96f00; box-shadow: 0 3px 0 #c96f00; }
+    .mode-btn.is-selected[data-mode="hard"] { background: #8b5cf6; color: #fff; border-color: #6d28d9; box-shadow: 0 3px 0 #6d28d9; }
+
+    .status-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(36, 36, 66, 0.08);
+      font-size: 0.84rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      background: #e0f2fe;
+      color: #075985;
+      border: 2px solid #7dd3fc;
+      white-space: nowrap;
+    }
+    .turn-badge svg { width: 17px; height: 17px; }
+    .turn-badge.is-listen { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .turn-badge.is-go { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .turn-badge.is-oops { background: #fff3cd; color: #7c4a03; border-color: #ffd43b; }
+    .turn-badge.is-free { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+
+    .mute-note {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #a61e4d;
+      background: #ffe8eb;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .mute-note[hidden] { display: none !important; }
+
+    /* ---------------- Musical Pad Grid ---------------- */
+    .pads-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pads-grid {
+      width: 100%;
+      max-width: 350px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pad-btn {
+      position: relative;
+      appearance: none;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 152px;
+      border-radius: 30px;
+      border: 5px solid rgba(255, 255, 255, 0.85);
+      background: var(--pad-bg);
+      box-shadow: 0 9px 0 var(--pad-shadow), 0 14px 24px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow: hidden;
+      touch-action: manipulation;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.12s ease;
+    }
+
+    .pad-btn svg {
+      width: 68%;
+      height: 68%;
+      display: block;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+      transition: transform 0.12s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pad-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .pad-btn.is-lit,
+    .pad-btn:active {
+      transform: translateY(5px) scale(1.03);
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.7), 0 0 32px var(--pad-glow), 0 4px 0 var(--pad-shadow);
+      filter: brightness(1.18);
+    }
+
+    .pad-btn.is-lit svg {
+      transform: scale(1.12);
+    }
+
+    .pad-btn.is-lit .pad-ripple {
+      animation: padWave 0.45s ease-out forwards;
+    }
+
+    .pad-btn.is-hint {
+      box-shadow: 0 0 0 6px #ffd43b, 0 0 28px rgba(255, 212, 59, 0.95), 0 9px 0 var(--pad-shadow);
+      animation: hintBounce 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes padWave {
+      0%   { opacity: 0.95; transform: scale(0.65); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    @keyframes hintBounce {
+      from { transform: scale(1); }
+      to   { transform: scale(1.05); }
+    }
+
+    /* ---------------- Bottom Controls ---------------- */
+    .controls-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 50px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .action-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .action-btn:active { transform: translateY(3px); }
+    .action-btn:disabled { opacity: 0.48; cursor: default; }
+
+    .action-btn--play {
+      background: linear-gradient(180deg, #43d681 0%, var(--green) 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 var(--green-dark);
+    }
+
+    .action-btn--replay {
+      background: linear-gradient(180deg, #60a5fa 0%, var(--blue) 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 var(--blue-dark);
+    }
+
+    /* ---------------- iPhone 13 Landscape (~844x390) ---------------- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body {
+        padding:
+          calc(5px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(6px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+      }
+
+      .app {
+        max-width: 100%;
+        gap: 6px;
+      }
+
+      .top-bar {
+        gap: 8px;
+      }
+
+      .pill-btn {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+
+      .mode-row {
+        max-width: 440px;
+        gap: 6px;
+      }
+
+      .mode-btn {
+        padding: 4px 8px;
+        font-size: 0.74rem;
+        border-radius: 12px;
+      }
+
+      .status-strip {
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .stat-pill,
+      .turn-badge {
+        padding: 3px 10px;
+        font-size: 0.76rem;
+      }
+
+      .pads-grid {
+        max-width: 740px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .pads-grid--6 {
+        max-width: 600px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .pad-btn {
+        aspect-ratio: 1 / 1;
+        max-height: 146px;
+        border-radius: 24px;
+        padding: 12px;
+      }
+
+      .pads-grid--6 .pad-btn {
+        aspect-ratio: 4 / 3;
+        max-height: 94px;
+        border-radius: 18px;
+        padding: 7px;
+      }
+
+      .controls-bar {
+        max-width: 440px;
+        gap: 10px;
+      }
+
+      .action-btn {
+        min-height: 38px;
+        padding: 6px 14px;
+        border-radius: 14px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Menu</span>
+      </a>
+
+      <button id="btn-freeplay" class="pill-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Free Play</span>
+      </button>
+
+      <button id="btn-sound" class="pill-btn" type="button" aria-label="Toggle sound">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </header>
+
+    <div class="mode-row" role="group" aria-label="Difficulty mode">
+      <button class="mode-btn is-selected" data-mode="easy" type="button">Easy · 4</button>
+      <button class="mode-btn" data-mode="medium" type="button">Medium · 4+</button>
+      <button class="mode-btn" data-mode="hard" type="button">Hard · 6</button>
+    </div>
+
+    <div class="status-strip">
+      <span class="stat-pill">Streak: <strong id="streak-val">0</strong></span>
+      <span id="turn-badge" class="turn-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span id="turn-text">Press Play!</span>
+      </span>
+      <span class="stat-pill">Best: <strong id="best-val">0</strong></span>
+    </div>
+
+    <span id="mute-note" class="mute-note" hidden>Sound is muted — watch the glowing pads!</span>
+
+    <section class="pads-stage" aria-label="Musical pads">
+      <div id="pads-grid" class="pads-grid"></div>
+    </section>
+
+    <div class="controls-bar">
+      <button id="btn-play" class="action-btn action-btn--play" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span id="play-label">Play!</span>
+      </button>
+      <button id="btn-replay" class="action-btn action-btn--replay" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>Replay</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "soundEchoBest";
+
+      // 6 cheerful xylophone / marimba pads with distinct SVG shapes
+      const PADS = [
+        {
+          id: 0,
+          name: "Red Circle",
+          freq: 523.25, // C5
+          bg: "linear-gradient(160deg, #ff7b7b 0%, #ef4444 100%)",
+          shadow: "#b91c1c",
+          glow: "rgba(239, 68, 68, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#fff5f5" stroke="#ffffff" stroke-width="6"/></svg>`
+        },
+        {
+          id: 1,
+          name: "Blue Triangle",
+          freq: 587.33, // D5
+          bg: "linear-gradient(160deg, #60a5fa 0%, #2563eb 100%)",
+          shadow: "#1e40af",
+          glow: "rgba(59, 130, 246, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 88,82 12,82" fill="#eff6ff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 2,
+          name: "Yellow Square",
+          freq: 659.25, // E5
+          bg: "linear-gradient(160deg, #ffe066 0%, #f59e0b 100%)",
+          shadow: "#b45309",
+          glow: "rgba(245, 158, 11, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="14" fill="#fffbeb" stroke="#ffffff" stroke-width="6"/></svg>`
+        },
+        {
+          id: 3,
+          name: "Green Star",
+          freq: 783.99, // G5
+          bg: "linear-gradient(160deg, #4ade80 0%, #16a34a 100%)",
+          shadow: "#15803d",
+          glow: "rgba(34, 197, 94, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><polygon points="50,11 61,36 89,38 68,56 75,83 50,69 25,83 32,56 11,38 39,36" fill="#f0fdf4" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 4,
+          name: "Purple Diamond",
+          freq: 880.0, // A5
+          bg: "linear-gradient(160deg, #c084fc 0%, #7c3aed 100%)",
+          shadow: "#5b21b6",
+          glow: "rgba(139, 92, 246, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 88,50 50,90 12,50" fill="#faf5ff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: 5,
+          name: "Pink Hexagon",
+          freq: 1046.5, // C6
+          bg: "linear-gradient(160deg, #f9a8d4 0%, #db2777 100%)",
+          shadow: "#9d174d",
+          glow: "rgba(236, 72, 153, 0.78)",
+          svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 86,30 86,70 50,90 14,70 14,30" fill="#fdf2f8" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></svg>`
+        }
+      ];
+
+      const MODES = {
+        easy:   { count: 4, noteMs: 560, gapMs: 260, startLen: 1 },
+        medium: { count: 4, noteMs: 390, gapMs: 185, startLen: 2 },
+        hard:   { count: 6, noteMs: 420, gapMs: 195, startLen: 2 }
+      };
+
+      // iOS-safe Web Audio Engine (Warm Marimba / Xylophone!)
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (_) {}
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function unlockAudioOnce() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+      ["touchstart", "pointerdown", "click"].forEach((ev) => {
+        window.addEventListener(ev, unlockAudioOnce, { capture: true, passive: true, once: true });
+      });
+
+      function playMarimba(freq, durSec = 0.42) {
+        if (!soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Warm fundamental sine
+        const osc1 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        g1.gain.setValueAtTime(0.001, now);
+        g1.gain.linearRampToValueAtTime(0.24, now + 0.012);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+        osc1.connect(g1).connect(ctx.destination);
+
+        // Gentle wooden overtone
+        const osc2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        g2.gain.setValueAtTime(0.001, now);
+        g2.gain.linearRampToValueAtTime(0.07, now + 0.008);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.45);
+        osc2.connect(g2).connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + durSec + 0.03);
+        osc2.stop(now + durSec + 0.03);
+      }
+
+      function playGentleBloop() {
+        if (!soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(270, now);
+        osc.frequency.exponentialRampToValueAtTime(165, now + 0.24);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.16, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+
+      function playSparkleWin() {
+        if (!soundOn) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playMarimba(f, 0.28), i * 70);
+        });
+      }
+
+      // Confetti
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const cCtx = confettiCanvas.getContext("2d");
+      let confetti = [];
+      let rafId = null;
+
+      function launchSparkles(count = 22) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ["#ef4444", "#3b82f6", "#f59e0b", "#22c55e", "#8b5cf6", "#ec4899"];
+        for (let i = 0; i < count; i++) {
+          confetti.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 160,
+            y: window.innerHeight * 0.45,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -Math.random() * 7 - 2,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.22,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+        if (!rafId) tickConfetti();
+      }
+
+      function tickConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confetti = confetti.filter((p) => p.life > 0.02);
+        for (const p of confetti) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.24;
+          p.rot += p.vr;
+          p.life -= 0.018;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          cCtx.restore();
+        }
+        if (confetti.length) rafId = requestAnimationFrame(tickConfetti);
+        else { rafId = null; cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+      }
+
+      // DOM
+      const els = {
+        backBtn: document.getElementById("btn-back-to-menu"),
+        freePlayBtn: document.getElementById("btn-freeplay"),
+        soundBtn: document.getElementById("btn-sound"),
+        iconSoundOn: document.getElementById("icon-sound-on"),
+        iconSoundOff: document.getElementById("icon-sound-off"),
+        muteNote: document.getElementById("mute-note"),
+        modeBtns: [...document.querySelectorAll(".mode-btn")],
+        streakVal: document.getElementById("streak-val"),
+        bestVal: document.getElementById("best-val"),
+        turnBadge: document.getElementById("turn-badge"),
+        turnText: document.getElementById("turn-text"),
+        padsGrid: document.getElementById("pads-grid"),
+        playBtn: document.getElementById("btn-play"),
+        playLabel: document.getElementById("play-label"),
+        replayBtn: document.getElementById("btn-replay")
+      };
+
+      // Best score storage
+      let bestScores = { easy: 0, medium: 0, hard: 0 };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (raw && typeof raw === "object") {
+          ["easy", "medium", "hard"].forEach((k) => {
+            if (Number.isFinite(raw[k])) bestScores[k] = raw[k];
+          });
+        }
+      } catch (_) {}
+
+      function saveBest() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bestScores));
+        } catch (_) {}
+      }
+
+      // Game state
+      let mode = "easy";
+      let freePlay = false;
+      let sequence = [];
+      let userIdx = 0;
+      let streak = 0;
+      let phase = "idle"; // idle | playing | input | oops
+      let playTimers = [];
+      let padEls = [];
+
+      function clearTimers() {
+        playTimers.forEach((t) => clearTimeout(t));
+        playTimers = [];
+      }
+
+      function setTurn(kind, text) {
+        els.turnBadge.className = `turn-badge${kind ? " is-" + kind : ""}`;
+        els.turnText.textContent = text;
+      }
+
+      function updateStats() {
+        els.streakVal.textContent = streak;
+        els.bestVal.textContent = bestScores[mode] || 0;
+      }
+
+      function renderPads() {
+        const count = MODES[mode].count;
+        els.padsGrid.className = `pads-grid${count === 6 ? " pads-grid--6" : ""}`;
+        els.padsGrid.innerHTML = "";
+        padEls = [];
+
+        for (let i = 0; i < count; i++) {
+          const pad = PADS[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pad-btn";
+          btn.style.setProperty("--pad-bg", pad.bg);
+          btn.style.setProperty("--pad-shadow", pad.shadow);
+          btn.style.setProperty("--pad-glow", pad.glow);
+          btn.setAttribute("aria-label", pad.name);
+          btn.innerHTML = `${pad.svg}<span class="pad-ripple"></span>`;
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            onPadTap(i);
+          });
+          els.padsGrid.appendChild(btn);
+          padEls.push(btn);
+        }
+      }
+
+      function flashPad(id, durMs = 360) {
+        const el = padEls[id];
+        if (!el) return;
+        el.classList.remove("is-lit");
+        void el.offsetWidth; // restart wave animation
+        el.classList.add("is-lit");
+        playMarimba(PADS[id].freq, Math.max(0.28, durMs / 1000 + 0.1));
+        setTimeout(() => el.classList.remove("is-lit"), durMs);
+      }
+
+      function clearHints() {
+        padEls.forEach((el) => el.classList.remove("is-hint"));
+      }
+
+      function playSequence() {
+        if (!sequence.length) return;
+        clearTimers();
+        clearHints();
+        phase = "playing";
+        userIdx = 0;
+        els.replayBtn.disabled = true;
+        setTurn("listen", "Listen...");
+
+        const cfg = MODES[mode];
+        const step = cfg.noteMs + cfg.gapMs;
+
+        sequence.forEach((padId, i) => {
+          const t = setTimeout(() => {
+            flashPad(padId, cfg.noteMs);
+          }, 260 + i * step);
+          playTimers.push(t);
+        });
+
+        const doneT = setTimeout(() => {
+          phase = "input";
+          els.replayBtn.disabled = false;
+          setTurn("go", "Your Turn!");
+        }, 260 + sequence.length * step + 120);
+        playTimers.push(doneT);
+      }
+
+      function startNewGame() {
+        unlockAudioOnce();
+        if (freePlay) {
+          freePlay = false;
+          els.freePlayBtn.classList.remove("is-active");
+          els.freePlayBtn.setAttribute("aria-pressed", "false");
+        }
+        clearTimers();
+        clearHints();
+        streak = 0;
+        sequence = [];
+        const cfg = MODES[mode];
+        for (let i = 0; i < cfg.startLen; i++) {
+          sequence.push(Math.floor(Math.random() * cfg.count));
+        }
+        updateStats();
+        els.playLabel.textContent = "Restart";
+        playSequence();
+      }
+
+      function onPadTap(id) {
+        unlockAudioOnce();
+        if (freePlay) {
+          flashPad(id, 300);
+          return;
+        }
+        if (phase === "idle" || phase === "playing") {
+          flashPad(id, 240);
+          return;
+        }
+        if (phase === "oops") {
+          // Tapping the highlighted pad or any pad lets them retry gently
+          clearHints();
+          playSequence();
+          return;
+        }
+
+        // Input phase
+        const expected = sequence[userIdx];
+        if (id === expected) {
+          flashPad(id, 280);
+          userIdx++;
+          if (userIdx >= sequence.length) {
+            phase = "playing";
+            streak++;
+            if (streak > (bestScores[mode] || 0)) {
+              bestScores[mode] = streak;
+              saveBest();
+            }
+            updateStats();
+            launchSparkles(streak % 3 === 0 ? 36 : 16);
+            setTurn("go", "Nice!");
+            const t = setTimeout(() => {
+              playSparkleWin();
+            }, 220);
+            const nextT = setTimeout(() => {
+              sequence.push(Math.floor(Math.random() * MODES[mode].count));
+              playSequence();
+            }, 950);
+            playTimers.push(t, nextT);
+          }
+        } else {
+          // Safe failure! Soft bloop + highlight the right pad
+          playGentleBloop();
+          phase = "oops";
+          setTurn("oops", "Tap Replay!");
+          clearHints();
+          if (padEls[expected]) padEls[expected].classList.add("is-hint");
+          els.replayBtn.disabled = false;
+        }
+      }
+
+      // Events
+      els.playBtn.addEventListener("click", startNewGame);
+      els.replayBtn.addEventListener("click", () => {
+        if (freePlay || !sequence.length) return;
+        playSequence();
+      });
+
+      els.freePlayBtn.addEventListener("click", () => {
+        unlockAudioOnce();
+        clearTimers();
+        clearHints();
+        freePlay = !freePlay;
+        els.freePlayBtn.classList.toggle("is-active", freePlay);
+        els.freePlayBtn.setAttribute("aria-pressed", String(freePlay));
+        if (freePlay) {
+          phase = "idle";
+          els.replayBtn.disabled = true;
+          setTurn("free", "Free Play!");
+          els.playLabel.textContent = "Play!";
+        } else {
+          setTurn("", "Press Play!");
+        }
+      });
+
+      els.modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.mode;
+          if (next === mode) return;
+          clearTimers();
+          clearHints();
+          mode = next;
+          els.modeBtns.forEach((b) => b.classList.toggle("is-selected", b === btn));
+          streak = 0;
+          sequence = [];
+          phase = "idle";
+          els.replayBtn.disabled = true;
+          els.playLabel.textContent = "Play!";
+          setTurn("", freePlay ? "Free Play!" : "Press Play!");
+          updateStats();
+          renderPads();
+        });
+      });
+
+      els.soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        els.soundBtn.classList.toggle("is-muted", !soundOn);
+        els.iconSoundOn.style.display = soundOn ? "" : "none";
+        els.iconSoundOff.style.display = soundOn ? "none" : "";
+        els.muteNote.hidden = soundOn;
+        if (soundOn) {
+          unlockAudioOnce();
+          playMarimba(659.25, 0.22);
+        }
+      });
+
+      els.backBtn.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage("sound-echo:back-to-menu", "*");
+        }
+      });
+
+      updateStats();
+      renderPads();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tangram Shadow Builder — Play &amp; Learn!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #f0f4ff;
+      --bg-b: #fff7eb;
+      --surface: #ffffff;
+      --ink: #24304a;
+      --muted: #64718f;
+      --shadow-fill: #2d3852;
+      --accent: #5b6cff;
+      --accent-dark: #3f4fd6;
+      --green: #28c76f;
+      --green-dark: #19944f;
+      --amber: #ffad1f;
+      --amber-dark: #c97f00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: "Nunito", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--bg-a) 0%, #f6f9ff 50%, var(--bg-b) 100%);
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        calc(8px + env(safe-area-inset-top, 0px))
+        calc(10px + env(safe-area-inset-right, 0px))
+        calc(10px + env(safe-area-inset-bottom, 0px))
+        calc(10px + env(safe-area-inset-left, 0px));
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Top Bar ---------------- */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 2px solid rgba(36, 48, 74, 0.1);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(36, 48, 74, 0.1);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(36, 48, 74, 0.1); }
+    .pill-btn.is-muted { background: #ffe8eb; color: #a61e4d; }
+    .pill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .tier-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tier-dot--easy { background: #28c76f; }
+    .tier-dot--medium { background: #ff9f1c; }
+    .tier-dot--hard { background: #9b5de5; }
+
+    .title-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .puzzle-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .win-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #d3f9d8;
+      color: #166534;
+      border: 2px solid #4ade80;
+      font-size: 0.78rem;
+      font-weight: 900;
+      animation: popIn 0.25s cubic-bezier(0.25, 1.4, 0.5, 1);
+    }
+    .win-badge[hidden] { display: none !important; }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ---------------- Main Play Workspace ---------------- */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Shadow Silhouette Board */
+    .board-panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid #ffffff;
+      border-radius: 26px;
+      box-shadow: 0 8px 22px rgba(36, 48, 74, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .board-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 340px;
+      max-height: 340px;
+      touch-action: none;
+      display: block;
+    }
+
+    .sil-shape {
+      fill: var(--shadow-fill);
+      stroke: var(--shadow-fill);
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+
+    .guide-shape {
+      fill: rgba(255, 255, 255, 0.08);
+      stroke: rgba(255, 255, 255, 0.55);
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .hint-shape {
+      fill: rgba(255, 212, 59, 0.35);
+      stroke: #ffd43b;
+      stroke-width: 4;
+      stroke-linejoin: round;
+      pointer-events: none;
+      animation: hintPulse 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      from { opacity: 0.4; }
+      to   { opacity: 1; }
+    }
+
+    .board-piece {
+      cursor: grab;
+      touch-action: none;
+    }
+    .board-piece:active { cursor: grabbing; }
+
+    .board-piece polygon {
+      stroke-width: 3.5;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .board-piece.is-selected polygon {
+      stroke: #111827 !important;
+      stroke-width: 4.5;
+      filter: drop-shadow(0 0 8px rgba(91, 108, 255, 0.75));
+    }
+
+    .board-piece.is-locked polygon {
+      stroke: rgba(255, 255, 255, 0.65);
+      stroke-width: 2.5;
+      filter: none;
+      cursor: default;
+    }
+
+    /* ---------------- Side / Bottom Dock ---------------- */
+    .dock {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .tray-panel {
+      background: rgba(255, 255, 255, 0.76);
+      border: 2px dashed rgba(36, 48, 74, 0.16);
+      border-radius: 20px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 76px;
+      touch-action: none;
+    }
+
+    .tray-empty {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+
+    .tray-piece-btn {
+      appearance: none;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2.5px solid #e2e8f0;
+      background: #ffffff;
+      box-shadow: 0 4px 0 rgba(36, 48, 74, 0.1);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .tray-piece-btn:active { cursor: grabbing; transform: scale(0.94); }
+    .tray-piece-btn.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(91, 108, 255, 0.28), 0 4px 0 var(--accent-dark);
+    }
+    .tray-piece-btn.is-hint {
+      border-color: #ffad1f;
+      box-shadow: 0 0 0 4px rgba(255, 212, 59, 0.6);
+      animation: hintPulse 0.7s ease-in-out infinite alternate;
+    }
+    .tray-piece-btn svg {
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Rotate / Flip / Action Buttons */
+    .tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .circle-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: linear-gradient(180deg, #7484ff 0%, var(--accent) 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 var(--accent-dark), 0 8px 16px rgba(91, 108, 255, 0.26);
+      transition: transform 0.1s ease;
+    }
+    .circle-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-dark); }
+    .circle-btn svg { width: 24px; height: 24px; }
+    .circle-btn--flip {
+      background: linear-gradient(180deg, #b87dff 0%, #8a4fff 100%);
+      box-shadow: 0 5px 0 #642cd1, 0 8px 16px rgba(138, 79, 255, 0.24);
+    }
+    .circle-btn--flip[hidden] { display: none !important; }
+    .circle-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 8px;
+      border: 0;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .action-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .action-btn:active { transform: translateY(3px); }
+
+    .action-btn--hint {
+      background: linear-gradient(180deg, #ffd43b 0%, var(--amber) 100%);
+      color: #4a2d00;
+      box-shadow: 0 4px 0 var(--amber-dark);
+    }
+    .action-btn--reset {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid rgba(36, 48, 74, 0.12);
+      box-shadow: 0 4px 0 rgba(36, 48, 74, 0.12);
+    }
+    .action-btn--next {
+      background: linear-gradient(180deg, #43d681 0%, var(--green) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    /* ---------------- Drag Ghost ---------------- */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
+    }
+
+    /* ---------------- Level Picker Modal ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 32, 48, 0.45);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 70;
+    }
+    .modal-backdrop[hidden] { display: none !important; }
+
+    .modal-card {
+      width: min(100%, 440px);
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { margin: 0; font-size: 1.15rem; font-weight: 900; }
+
+    .picker-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .picker-tier-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin: 0 0 5px;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .level-tile {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 8px 4px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .level-tile.is-solved {
+      background: #e6faee;
+      border-color: #4ade80;
+      color: #166534;
+    }
+    .level-tile.is-current {
+      border-color: var(--accent);
+      background: #eef0ff;
+    }
+
+    .modal-reset-btn {
+      padding: 9px;
+      border-radius: 14px;
+      border: 2px solid #ffc2d1;
+      background: #fff0f3;
+      color: #a61e4d;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ---------------- iPhone 13 Landscape (~844x390) ---------------- */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body {
+        padding:
+          calc(5px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(6px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+      }
+
+      .app {
+        max-width: 100%;
+        gap: 5px;
+      }
+
+      .top-bar {
+        min-height: 32px;
+      }
+
+      .pill-btn {
+        min-height: 30px;
+        padding: 3px 10px;
+        font-size: 0.76rem;
+      }
+
+      .title-line {
+        height: 20px;
+      }
+
+      .puzzle-title {
+        font-size: 0.94rem;
+      }
+
+      .workspace {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .board-panel {
+        flex: 1 1 56%;
+        height: 100%;
+        border-radius: 20px;
+        padding: 4px;
+      }
+
+      .board-svg {
+        max-width: 100%;
+        max-height: 100%;
+      }
+
+      .dock {
+        flex: 0 0 42%;
+        max-width: 340px;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .tray-panel {
+        flex: 1 1 auto;
+        align-content: center;
+        padding: 6px;
+        gap: 7px;
+        min-height: 0;
+        border-radius: 18px;
+      }
+
+      .tray-piece-btn {
+        width: 52px;
+        height: 52px;
+      }
+
+      .circle-btn {
+        width: 44px;
+        height: 44px;
+      }
+
+      .action-btn {
+        min-height: 38px;
+        padding: 5px;
+        font-size: 0.82rem;
+        border-radius: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Menu</span>
+      </a>
+
+      <button id="btn-levels" class="pill-btn" type="button">
+        <span id="tier-dot" class="tier-dot tier-dot--easy"></span>
+        <span id="level-label">Lv 1 · Easy</span>
+      </button>
+
+      <button id="btn-sound" class="pill-btn" type="button" aria-label="Toggle sound">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </header>
+
+    <div class="title-line">
+      <h1 id="puzzle-title" class="puzzle-title">Cozy House</h1>
+      <span id="win-badge" class="win-badge" hidden>Complete!</span>
+    </div>
+
+    <div class="workspace">
+      <section class="board-panel" aria-label="Shadow puzzle board">
+        <svg id="board-svg" class="board-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <g id="silhouette-layer"></g>
+          <g id="guides-layer"></g>
+          <g id="hint-layer"></g>
+          <g id="placed-layer"></g>
+        </svg>
+      </section>
+
+      <aside class="dock">
+        <div id="tray-panel" class="tray-panel" aria-label="Piece tray"></div>
+
+        <div class="tools-row">
+          <button id="btn-rotate" class="circle-btn" type="button" aria-label="Rotate piece 45 degrees" title="Rotate 45°">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button id="btn-flip" class="circle-btn circle-btn--flip" type="button" aria-label="Flip piece horizontally" title="Flip" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          </button>
+        </div>
+
+        <div class="controls-bar">
+          <button id="btn-hint" class="action-btn action-btn--hint" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>Hint</span>
+          </button>
+          <button id="btn-reset" class="action-btn action-btn--reset" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Reset</span>
+          </button>
+          <button id="btn-next" class="action-btn action-btn--next" type="button">
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="picker-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Choose Puzzle">
+      <div class="modal-header">
+        <h2 class="modal-title">Puzzles (24)</h2>
+        <button id="btn-close-picker" class="pill-btn" type="button">Close</button>
+      </div>
+      <div id="picker-scroll" class="picker-scroll"></div>
+      <button id="btn-reset-progress" class="modal-reset-btn" type="button">Reset Saved Progress</button>
+    </div>
+  </div>
+
+  <script src="./puzzles.js?v=1"></script>
+  <script>
+    (function () {
+      const SHAPES = window.TANGRAM_SHAPES;
+      const PUZZLES = window.TANGRAM_PUZZLES;
+      const STORAGE_KEY = "tangramBuilderSolved";
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // iOS-safe Web Audio Engine
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (_) {}
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function unlockAudioOnce() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+      ["touchstart", "pointerdown", "click"].forEach((ev) => {
+        window.addEventListener(ev, unlockAudioOnce, { capture: true, passive: true, once: true });
+      });
+
+      function playTone(freq, dur, type = "triangle", vol = 0.14, endFreq = null) {
+        if (!soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      const sfx = {
+        pickup: () => playTone(380, 0.07, "sine", 0.11, 500),
+        click: () => playTone(520, 0.055, "triangle", 0.1, 340),
+        snap: () => {
+          playTone(620, 0.08, "triangle", 0.14, 780);
+          setTimeout(() => playTone(930, 0.12, "sine", 0.1), 50);
+        },
+        win: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.24, "triangle", 0.14), i * 95);
+          });
+        }
+      };
+
+      // Confetti
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const cCtx = confettiCanvas.getContext("2d");
+      let confetti = [];
+      let rafId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ["#FF5C5C", "#FFD43B", "#28C76F", "#38BDF8", "#9B5DE5", "#F472B6"];
+        for (let i = 0; i < 65; i++) {
+          confetti.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+            y: window.innerHeight * 0.35,
+            vx: (Math.random() - 0.5) * 10,
+            vy: -Math.random() * 8 - 2,
+            size: 5 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            color: colors[i % colors.length],
+            life: 1
+          });
+        }
+        if (!rafId) tickConfetti();
+      }
+
+      function tickConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confetti = confetti.filter((p) => p.life > 0.02);
+        for (const p of confetti) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vr;
+          p.life -= 0.013;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          cCtx.restore();
+        }
+        if (confetti.length) {
+          rafId = requestAnimationFrame(tickConfetti);
+        } else {
+          rafId = null;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // DOM
+      const els = {
+        backBtn: document.getElementById("btn-back-to-menu"),
+        levelsBtn: document.getElementById("btn-levels"),
+        tierDot: document.getElementById("tier-dot"),
+        levelLabel: document.getElementById("level-label"),
+        soundBtn: document.getElementById("btn-sound"),
+        iconSoundOn: document.getElementById("icon-sound-on"),
+        iconSoundOff: document.getElementById("icon-sound-off"),
+        title: document.getElementById("puzzle-title"),
+        winBadge: document.getElementById("win-badge"),
+        boardSvg: document.getElementById("board-svg"),
+        silLayer: document.getElementById("silhouette-layer"),
+        guidesLayer: document.getElementById("guides-layer"),
+        hintLayer: document.getElementById("hint-layer"),
+        placedLayer: document.getElementById("placed-layer"),
+        trayPanel: document.getElementById("tray-panel"),
+        rotateBtn: document.getElementById("btn-rotate"),
+        flipBtn: document.getElementById("btn-flip"),
+        hintBtn: document.getElementById("btn-hint"),
+        resetBtn: document.getElementById("btn-reset"),
+        nextBtn: document.getElementById("btn-next"),
+        pickerModal: document.getElementById("picker-modal"),
+        pickerScroll: document.getElementById("picker-scroll"),
+        closePicker: document.getElementById("btn-close-picker"),
+        resetProgress: document.getElementById("btn-reset-progress")
+      };
+
+      // State
+      let solvedIds = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) saved.forEach((id) => solvedIds.add(id));
+      } catch (_) {}
+
+      function saveSolved() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedIds]));
+        } catch (_) {}
+      }
+
+      let currentIdx = 0;
+      let piecesState = []; // { id, type, color, targetX, targetY, targetRot, targetFlip, x, y, rot, flip, location: 'tray'|'board'|'locked' }
+      let selectedId = null;
+      let hintId = null;
+      let hintTimer = null;
+      let puzzleWon = false;
+
+      function polyPointsStr(type) {
+        return SHAPES[type].map(([x, y]) => `${x},${y}`).join(" ");
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      }
+
+      function pieceTransform(x, y, rot, flip) {
+        return `translate(${x} ${y}) rotate(${rot}) scale(${flip ? -1 : 1} 1)`;
+      }
+
+      function angleMatches(type, a, b) {
+        const na = ((a % 360) + 360) % 360;
+        const nb = ((b % 360) + 360) % 360;
+        let step = 360;
+        if (type === "square") step = 90;
+        else if (type === "rect" || type === "rect_sm" || type === "para") step = 180;
+        const diff = Math.abs((na - nb) % step);
+        return diff <= 12 || step - diff <= 12;
+      }
+
+      function isPieceMatchingTarget(piece, target) {
+        if (piece.type !== target.type) return false;
+        if (piece.type === "para" && Boolean(piece.flip) !== Boolean(target.targetFlip)) return false;
+        const dist = Math.hypot(piece.x - target.targetX, piece.y - target.targetY);
+        if (dist > 28) return false;
+        return angleMatches(piece.type, piece.rot, target.targetRot);
+      }
+
+      function darkenHex(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        const r = Math.max(0, ((n >> 16) & 255) - 45);
+        const g = Math.max(0, ((n >> 8) & 255) - 45);
+        const b = Math.max(0, (n & 255) - 45);
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function loadPuzzle(idx) {
+        currentIdx = (idx + PUZZLES.length) % PUZZLES.length;
+        const pz = PUZZLES[currentIdx];
+        puzzleWon = false;
+        selectedId = null;
+        hintId = null;
+        clearTimeout(hintTimer);
+        els.winBadge.hidden = true;
+
+        const tierLabel = pz.tier.charAt(0).toUpperCase() + pz.tier.slice(1);
+        els.tierDot.className = `tier-dot tier-dot--${pz.tier}`;
+        els.levelLabel.textContent = `Lv ${pz.id} · ${tierLabel}`;
+        els.title.textContent = pz.title;
+
+        // Show Flip button ONLY on puzzles that actually need a flipped piece (Hard)
+        const needsFlip = pz.pieces.some((p) => p.flip);
+        els.flipBtn.hidden = !needsFlip;
+
+        // Initialize piece states with kid-friendly starting rotation (0° on Easy, gentle 45/90° offset on Medium/Hard)
+        piecesState = pz.pieces.map((p, i) => {
+          let startRot = p.rot;
+          if (pz.tier === "medium") {
+            startRot = ((p.rot + (i % 2 === 0 ? 90 : 0)) % 360 + 360) % 360;
+          } else if (pz.tier === "hard") {
+            startRot = ((p.rot + ((i * 45) % 180)) % 360 + 360) % 360;
+          }
+          return {
+            id: i,
+            type: p.type,
+            color: p.color,
+            targetX: p.x,
+            targetY: p.y,
+            targetRot: p.rot,
+            targetFlip: !!p.flip,
+            x: 150,
+            y: 150,
+            rot: startRot,
+            flip: false,
+            location: "tray",
+            claimedTargetId: null
+          };
+        });
+
+        // Shuffle tray display order deterministically-ish
+        for (let i = piecesState.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [piecesState[i], piecesState[j]] = [piecesState[j], piecesState[i]];
+        }
+
+        renderAll();
+      }
+
+      function renderAll() {
+        const pz = PUZZLES[currentIdx];
+        els.silLayer.innerHTML = "";
+        els.guidesLayer.innerHTML = "";
+        els.hintLayer.innerHTML = "";
+        els.placedLayer.innerHTML = "";
+
+        // Silhouette & Guides
+        pz.pieces.forEach((p, idx) => {
+          const pts = polyPointsStr(p.type);
+          const g = svgEl("g", { transform: pieceTransform(p.x, p.y, p.rot, p.flip) });
+          g.appendChild(svgEl("polygon", { points: pts, class: "sil-shape" }));
+          els.silLayer.appendChild(g);
+
+          if (pz.guides) {
+            const gg = svgEl("g", { transform: pieceTransform(p.x, p.y, p.rot, p.flip) });
+            gg.appendChild(svgEl("polygon", { points: pts, class: "guide-shape" }));
+            els.guidesLayer.appendChild(gg);
+          }
+
+          if (hintId === idx) {
+            const hg = svgEl("g", { transform: pieceTransform(p.x, p.y, p.rot, p.flip) });
+            hg.appendChild(svgEl("polygon", { points: pts, class: "hint-shape" }));
+            els.hintLayer.appendChild(hg);
+          }
+        });
+
+        // Placed & Locked pieces on board (draw locked first, selected on top)
+        const onBoard = piecesState
+          .filter((p) => p.location !== "tray")
+          .sort((a, b) => {
+            if (a.location === "locked" && b.location !== "locked") return -1;
+            if (b.location === "locked" && a.location !== "locked") return 1;
+            if (a.id === selectedId) return 1;
+            if (b.id === selectedId) return -1;
+            return 0;
+          });
+
+        for (const p of onBoard) {
+          const g = svgEl("g", {
+            class: `board-piece${p.location === "locked" ? " is-locked" : ""}${p.id === selectedId ? " is-selected" : ""}`,
+            transform: pieceTransform(p.x, p.y, p.rot, p.flip),
+            "data-id": p.id
+          });
+          g.appendChild(svgEl("polygon", {
+            points: polyPointsStr(p.type),
+            fill: p.color,
+            stroke: darkenHex(p.color)
+          }));
+          if (p.location !== "locked") {
+            g.addEventListener("pointerdown", (e) => startDrag(e, p.id, false));
+          }
+          els.placedLayer.appendChild(g);
+        }
+
+        // Tray pieces
+        const inTray = piecesState.filter((p) => p.location === "tray");
+        els.trayPanel.innerHTML = "";
+        if (inTray.length === 0) {
+          const msg = document.createElement("span");
+          msg.className = "tray-empty";
+          msg.textContent = puzzleWon ? "All pieces placed!" : "Tap a piece on the board to rotate";
+          els.trayPanel.appendChild(msg);
+        } else {
+          for (const p of inTray) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `tray-piece-btn${p.id === selectedId ? " is-selected" : ""}${hintId === p.id ? " is-hint" : ""}`;
+            btn.setAttribute("aria-label", `Drag ${p.type} piece`);
+
+            const pts = SHAPES[p.type];
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            pts.forEach(([lx, ly]) => {
+              x0 = Math.min(x0, lx); x1 = Math.max(x1, lx);
+              y0 = Math.min(y0, ly); y1 = Math.max(y1, ly);
+            });
+            const size = Math.max(x1 - x0, y1 - y0) + 18;
+            const vb = `${-size / 2} ${-size / 2} ${size} ${size}`;
+            const miniSvg = svgEl("svg", { viewBox: vb });
+            const mg = svgEl("g", { transform: `rotate(${p.rot}) scale(${p.flip ? -1 : 1} 1)` });
+            mg.appendChild(svgEl("polygon", {
+              points: polyPointsStr(p.type),
+              fill: p.color,
+              stroke: darkenHex(p.color),
+              "stroke-width": 4,
+              "stroke-linejoin": "round"
+            }));
+            miniSvg.appendChild(mg);
+            btn.appendChild(miniSvg);
+
+            btn.addEventListener("pointerdown", (e) => startDrag(e, p.id, true));
+            els.trayPanel.appendChild(btn);
+          }
+        }
+
+        const hasSel = selectedId !== null && piecesState.some((p) => p.id === selectedId && p.location !== "locked");
+        els.rotateBtn.disabled = !hasSel;
+        els.flipBtn.disabled = !hasSel;
+      }
+
+      // Pointer drag with SVG coordinate mapping + tap-to-rotate
+      let dragState = null;
+
+      function clientToSvg(clientX, clientY) {
+        const pt = els.boardSvg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = els.boardSvg.getScreenCTM();
+        if (!ctm) return { x: 150, y: 150 };
+        const res = pt.matrixTransform(ctm.inverse());
+        return { x: res.x, y: res.y };
+      }
+
+      function createGhost(piece) {
+        const div = document.createElement("div");
+        div.className = "drag-ghost";
+        const svg = svgEl("svg", { width: "110", height: "110", viewBox: "-75 -75 150 150" });
+        const g = svgEl("g", { transform: `rotate(${piece.rot}) scale(${piece.flip ? -1 : 1} 1)` });
+        g.appendChild(svgEl("polygon", {
+          points: polyPointsStr(piece.type),
+          fill: piece.color,
+          stroke: darkenHex(piece.color),
+          "stroke-width": 4,
+          "stroke-linejoin": "round"
+        }));
+        svg.appendChild(g);
+        div.appendChild(svg);
+        document.body.appendChild(div);
+        return div;
+      }
+
+      function startDrag(e, id, fromTray) {
+        e.preventDefault();
+        const piece = piecesState.find((p) => p.id === id);
+        if (!piece || piece.location === "locked") return;
+
+        unlockAudioOnce();
+        selectedId = id;
+        sfx.pickup();
+
+        const ghost = fromTray ? createGhost(piece) : null;
+        if (ghost) {
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+        }
+
+        const startPt = clientToSvg(e.clientX, e.clientY);
+        dragState = {
+          id,
+          fromTray,
+          ghost,
+          startX: e.clientX,
+          startY: e.clientY,
+          offsetX: fromTray ? 0 : piece.x - startPt.x,
+          offsetY: fromTray ? 0 : piece.y - startPt.y,
+          moved: false
+        };
+
+        renderAll();
+        window.addEventListener("pointermove", onDragMove, { passive: false });
+        window.addEventListener("pointerup", onDragEnd);
+        window.addEventListener("pointercancel", onDragEnd);
+      }
+
+      function onDragMove(e) {
+        if (!dragState) return;
+        e.preventDefault();
+        const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+        if (dist > 7) dragState.moved = true;
+
+        const piece = piecesState.find((p) => p.id === dragState.id);
+        if (!piece) return;
+
+        if (dragState.ghost) {
+          dragState.ghost.style.left = `${e.clientX}px`;
+          dragState.ghost.style.top = `${e.clientY}px`;
+        } else {
+          const sp = clientToSvg(e.clientX, e.clientY);
+          piece.x = Math.max(15, Math.min(285, sp.x + dragState.offsetX));
+          piece.y = Math.max(15, Math.min(285, sp.y + dragState.offsetY));
+          const el = els.placedLayer.querySelector(`[data-id="${piece.id}"]`);
+          if (el) el.setAttribute("transform", pieceTransform(piece.x, piece.y, piece.rot, piece.flip));
+        }
+      }
+
+      function onDragEnd(e) {
+        if (!dragState) return;
+        const st = dragState;
+        dragState = null;
+        window.removeEventListener("pointermove", onDragMove);
+        window.removeEventListener("pointerup", onDragEnd);
+        window.removeEventListener("pointercancel", onDragEnd);
+        if (st.ghost) st.ghost.remove();
+
+        const piece = piecesState.find((p) => p.id === st.id);
+        if (!piece) return;
+
+        // If user just tapped without dragging -> rotate 45°!
+        if (!st.moved) {
+          if (!st.fromTray) {
+            piece.rot = (piece.rot + 45) % 360;
+            sfx.click();
+            trySnapPiece(piece);
+          } else {
+            // Select piece from tray & gently rotate if already selected
+            piece.rot = (piece.rot + 45) % 360;
+            sfx.click();
+          }
+          renderAll();
+          return;
+        }
+
+        // Check if dropped inside the board SVG rect
+        const rect = els.boardSvg.getBoundingClientRect();
+        const insideBoard =
+          e.clientX >= rect.left - 18 &&
+          e.clientX <= rect.right + 18 &&
+          e.clientY >= rect.top - 18 &&
+          e.clientY <= rect.bottom + 18;
+
+        if (insideBoard) {
+          const sp = clientToSvg(e.clientX, e.clientY);
+          piece.x = Math.max(18, Math.min(282, sp.x + st.offsetX));
+          piece.y = Math.max(18, Math.min(282, sp.y + st.offsetY));
+          piece.location = "board";
+          trySnapPiece(piece);
+        } else {
+          piece.location = "tray";
+        }
+        renderAll();
+      }
+
+      function trySnapPiece(piece) {
+        const claimedIds = new Set(piecesState.filter((p) => p.location === "locked").map((p) => p.claimedTargetId));
+        for (const cand of piecesState) {
+          if (claimedIds.has(cand.id)) continue;
+          if (isPieceMatchingTarget(piece, cand)) {
+            piece.x = cand.targetX;
+            piece.y = cand.targetY;
+            piece.rot = cand.targetRot;
+            piece.flip = cand.targetFlip;
+            piece.location = "locked";
+            piece.claimedTargetId = cand.id;
+            if (hintId === cand.id || hintId === piece.id) hintId = null;
+            selectedId = null;
+            sfx.snap();
+            checkWin();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function checkWin() {
+        if (piecesState.every((p) => p.location === "locked")) {
+          puzzleWon = true;
+          els.winBadge.hidden = false;
+          solvedIds.add(PUZZLES[currentIdx].id);
+          saveSolved();
+          sfx.win();
+          launchConfetti();
+        }
+      }
+
+      // Controls
+      els.rotateBtn.addEventListener("click", () => {
+        if (selectedId === null) return;
+        const p = piecesState.find((x) => x.id === selectedId && x.location !== "locked");
+        if (!p) return;
+        p.rot = (p.rot + 45) % 360;
+        sfx.click();
+        if (p.location === "board") trySnapPiece(p);
+        renderAll();
+      });
+
+      els.flipBtn.addEventListener("click", () => {
+        if (selectedId === null) return;
+        const p = piecesState.find((x) => x.id === selectedId && x.location !== "locked");
+        if (!p) return;
+        p.flip = !p.flip;
+        sfx.click();
+        if (p.location === "board") trySnapPiece(p);
+        renderAll();
+      });
+
+      els.hintBtn.addEventListener("click", () => {
+        const unplacedTarget = piecesState.find((t) => {
+          const claimed = piecesState.some((p) => p.location === "locked" && p.claimedTargetId === t.id);
+          return !claimed;
+        });
+        if (!unplacedTarget) return;
+        hintId = unplacedTarget.id;
+        sfx.pickup();
+        clearTimeout(hintTimer);
+        renderAll();
+        hintTimer = setTimeout(() => {
+          hintId = null;
+          renderAll();
+        }, 2800);
+      });
+
+      els.resetBtn.addEventListener("click", () => {
+        sfx.click();
+        loadPuzzle(currentIdx);
+      });
+
+      els.nextBtn.addEventListener("click", () => {
+        sfx.click();
+        loadPuzzle(currentIdx + 1);
+      });
+
+      els.soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        els.soundBtn.classList.toggle("is-muted", !soundOn);
+        els.iconSoundOn.style.display = soundOn ? "" : "none";
+        els.iconSoundOff.style.display = soundOn ? "none" : "";
+        if (soundOn) sfx.click();
+      });
+
+      // Level Picker
+      function openPicker() {
+        els.pickerScroll.innerHTML = "";
+        const groups = [
+          { tier: "easy", title: "Easy · Ages 2.5–3.5 (With Guides)" },
+          { tier: "medium", title: "Medium · Ages 3.5–4.5 (Silhouettes)" },
+          { tier: "hard", title: "Hard · Ages 4.5+ (6–7 Pieces)" }
+        ];
+        for (const g of groups) {
+          const sec = document.createElement("div");
+          const h = document.createElement("h3");
+          h.className = "picker-tier-title";
+          h.textContent = g.title;
+          sec.appendChild(h);
+
+          const grid = document.createElement("div");
+          grid.className = "picker-grid";
+          PUZZLES.filter((p) => p.tier === g.tier).forEach((pz) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `level-tile${solvedIds.has(pz.id) ? " is-solved" : ""}${PUZZLES[currentIdx].id === pz.id ? " is-current" : ""}`;
+            btn.textContent = `${pz.id}${solvedIds.has(pz.id) ? " ✓" : ""}`;
+            const sub = document.createElement("span");
+            sub.style.fontSize = "0.62rem";
+            sub.style.opacity = "0.75";
+            sub.textContent = pz.title.split(" ")[0];
+            btn.appendChild(sub);
+            btn.addEventListener("click", () => {
+              els.pickerModal.hidden = true;
+              loadPuzzle(PUZZLES.findIndex((x) => x.id === pz.id));
+            });
+            grid.appendChild(btn);
+          });
+          sec.appendChild(grid);
+          els.pickerScroll.appendChild(sec);
+        }
+        els.pickerModal.hidden = false;
+      }
+
+      els.levelsBtn.addEventListener("click", openPicker);
+      els.closePicker.addEventListener("click", () => { els.pickerModal.hidden = true; });
+      els.pickerModal.addEventListener("click", (e) => {
+        if (e.target === els.pickerModal) els.pickerModal.hidden = true;
+      });
+      els.resetProgress.addEventListener("click", () => {
+        solvedIds.clear();
+        saveSolved();
+        openPicker();
+      });
+
+      els.backBtn.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage("tangram-builder:back-to-menu", "*");
+        }
+      });
+
+      const firstUnsolved = PUZZLES.findIndex((p) => !solvedIds.has(p.id));
+      loadPuzzle(firstUnsolved >= 0 ? firstUnsolved : 0);
+    })();
+  </script>
+</body>
+</html>

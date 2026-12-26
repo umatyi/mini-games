@@ -1,6 +1,6 @@
 # Play & Learn! 🎮
 
-A colorful, kid-friendly mini-game hub hosted on GitHub Pages with 8 games on the main menu!
+A colorful, kid-friendly mini-game hub hosted on GitHub Pages with 10 games on the main menu!
 
 ## Games Included
 
@@ -76,6 +76,23 @@ Stored in [`balance-scale/`](balance-scale/) as three neat, organized files (`in
   - **Hard (25–36, ages 4.5+):** Visual early-algebra substitution rule cards (e.g. `1 Orange = 2 Apples`) and mystery boxes.
 - **Portrait & Landscape Responsive:** Rotating mid-level keeps all placed items on the scale and smoothly rearranges the layout to fit on one screen with safe-area padding on all four edges.
 - **Kid-Friendly Controls:** Tap-to-add / tap-to-remove, **Weights ON/OFF** numeric hint toggle, **Hint**, **Reset**, **Next**, **Levels Picker** with saved stars (`Reset Progress`), iOS-safe gentle sounds + mute toggle, and **← Back to Menu**.
+
+### 🔷 Tangram Shadow Builder
+Stored in [`tangram-builder/`](tangram-builder/) as two neat files (`index.html` and `puzzles.js`) — zero flat emojis, zero external image downloads, built for **iPhone 13 portrait (`390×844`) AND landscape (`844×390`)** single-screen play!
+- **24 Mathematically Verified Puzzles (`puzzles.js`):** Checked with SAT polygon intersection (**0 overlaps, 0 out-of-bounds**):
+  - **Easy (1–8, ages 2.5–3.5):** 3–4 pieces with faint dashed inner guide outlines (house, pine tree, sailboat, rocket, ice cream, arrow, gem, robot).
+  - **Medium (9–16, ages 3.5–4.5):** 4–5 pieces with pure solid shadow silhouettes (fish, crown, jet plane, windmill, kitty face, butterfly, tugboat, tower fort).
+  - **Hard (17–24, ages 4.5+):** 6–7 pieces with classic tangram challenges and a **Flip** button on puzzles with flipped parallelograms.
+- **Touch-First Gameplay:** Drag smoothly with generous magnetic snap; tap a piece (or tap the circular **Rotate 45°** button) to spin; **Hint** glows one unplaced piece's exact spot; **Reset**, **Next**, **Puzzles (24)** picker with saved checkmarks, iOS-safe sound effects + mute toggle, and **← Back to Menu**.
+
+### 🎵 Sound & Rhythm Echo
+Stored in [`sound-echo/`](sound-echo/) as a single self-contained file — zero flat emojis, zero external audio or image files, built for **iPhone 13 portrait (`390×844`) AND landscape (`844×390`)** single-screen play!
+- **Glowing Custom SVG Musical Pads:** Distinct colors and shapes (circle, triangle, square, star, diamond, hexagon) with ripple wave animations and warm marimba/xylophone tones via Web Audio API (with iOS Safari audio unlock).
+- **3 Play Modes + Free Play:**
+  - **Easy (4 Pads, Gentle Pace):** Pentatonic scale with slow clear flashes (`2×2` portrait / `4-across` landscape).
+  - **Medium (4 Pads, Faster + Rhythm):** Faster upbeat sequences.
+  - **Hard (6 Pads, Musical Master):** Full 6-note cheerful scale (`2×3` portrait / `3×2` landscape).
+- **Safe Failure & Progress Saving:** Clear **Listen / Your Turn** visual cue, soft muted bloop on wrong tap, glowing hint on the right pad, **Replay** button, **Free Play** mode, muted visual notice, Best Streak saved per mode in `localStorage`, and **← Back to Menu**.
 
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
