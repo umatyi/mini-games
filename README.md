@@ -43,6 +43,15 @@ Stored in [`logic-finder/`](logic-finder/) as three neat, organized files (`inde
 - **Modes & Kid-Friendly UX:** **Odd One Out** (4 or 6 cards) and **Pattern Finder** (row sequences & 2×2 / 3×3 matrices). Includes soft wobble on wrong taps, sparkle hint after 2 wrong taps, visual explanation animations on win, gentle sounds with mute toggle, and local progress saving (`Shuffle` & `Reset Progress`).
 - **Seamless Menu Return:** Includes **← Back to Menu** and works both on GitHub Pages and inside standalone previews.
 
+### 🌈 Color-Path Connector
+Stored in [`color-path/`](color-path/) as two neat files (`index.html` and `levels.js`) — zero flat emojis, zero external image downloads, built specifically for **iPhone 13 portrait (`390×844`)** single-screen play!
+- **Custom Glowing SVG Pipes & Dots:** Smooth rounded candy tubes with glossy center highlights, glowing completion rings, and subtle inner shapes inside each pair (circle, diamond, triangle, star, heart) so every color is unmistakable.
+- **30 Verified Levels (`levels.js`, with Full Solutions):**
+  - **Easy (1–10):** `4×4` grid, 2–3 colors (Ages 2.5–3.5).
+  - **Medium (11–20):** `5×5` grid, 3–4 colors (Ages 3.5–4.5).
+  - **Hard (21–30):** `6×6` grid, 4–5 colors (Ages 4.5+).
+- **Touch-First Gameplay:** Drag with one finger from either dot; drag backward to erase smoothly; tap a connected dot to clear; lines never cross. Includes **Hint**, **Reset**, **Next**, **Level Picker** with local progress saving, iOS-safe pitch-tick sounds + mute toggle, and **← Back to Menu**.
+
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
 2. Click **Settings** (top tab), then **Pages** (left sidebar).
