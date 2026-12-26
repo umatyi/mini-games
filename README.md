@@ -58,6 +58,15 @@ Stored in [`mini-chess/`](mini-chess/) as a single self-contained page — custo
 - **Exact Standard Chess Rules & Guaranteed Solvability:** Verified across all **108 combinations** (`540` random boards, **0 failures**), including same-color Bishops and diagonal-capture forward Pawns!
 - **Kid-Friendly Guidance:** Glowing legal-move dots & star-capture rings, **Show Moves ON/OFF** toggle, Moves & Stars counters, gentle wooden clack & star chime (iOS-safe Web Audio), confetti win celebration, **Play Again**, **Change Setup**, and **← Back to Menu**.
 
+### 🧩 Visual Sequence Builder
+Stored in [`sequence-builder/`](sequence-builder/) as three neat, organized files (`index.html`, `svg-scenes.js`, and `sequences.js`) — zero flat emojis for cards, zero external image downloads, built for **iPhone 13 portrait (`390×844`)** single-screen play!
+- **Custom Vector SVG Scene Engine (`svg-scenes.js`):** 30 distinct step-by-step illustrated themes (`124` unique SVG frames checked with zero duplicates!).
+- **32 Story Sequences (`sequences.js`):**
+  - **Easy (12 stories, 3 cards, ages 2.5–3.5):** Seed to flower, egg to chick, apple snack, filling a glass, snowman build, dog bath, balloon, block tower, battery, cookie jar, gift wrapping, snail race.
+  - **Medium (12 stories, 4 cards, ages 3.5–4.5):** Butterfly lifecycle, morning routine, baking a cake, morning to night, sandwich, pizza, ice cream cone, soup, moon phases, fish tank, garden, hatching day.
+  - **Hard (8 stories, 5 cards, ages 4.5+):** Melting snowman, wheat to bread, rain to rainbow, building a house, rocket to space, tree seasons, melting candle, painting a picture.
+- **Tap-to-Place & Gentle Auto-Check:** Tapping a card pops it into the next numbered slot; tapping a slot sends it back down. Right cards glow green and lock; wrong cards wobble and bounce back down. Winning triggers confetti, happy chime, and a mini storyboard replay (`1 → 2 → 3...`), plus **Hint**, **Reset**, **Next**, **Stories Picker** (`Shuffle` & `Reset Progress`), iOS-safe audio, and **← Back to Menu**.
+
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
 2. Click **Settings** (top tab), then **Pages** (left sidebar).

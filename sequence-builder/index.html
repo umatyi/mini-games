@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#fff2e6" />
+  <title>Visual Sequence Builder</title>
+  <style>
+    :root {
+      --bg-top: #fff2e6;
+      --bg-bottom: #e8f5ff;
+      --surface: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #5c637a;
+      --accent: #ff7b54;
+      --accent-dark: #c94e2c;
+      --green: #28c76f;
+      --green-dark: #178a49;
+      --blue: #2b9cff;
+      --blue-dark: #0069c0;
+      --font-family: "Nunito", "Quicksand", "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      font-family: var(--font-family);
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        calc(10px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(12px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------------- Top Bar ---------------- */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(43, 45, 66, 0.09);
+      background: var(--surface);
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(43, 45, 66, 0.1);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 45, 66, 0.1); }
+    .pill-btn.is-muted { background: #ffe8eb; color: #a61e4d; }
+    .pill-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+    /* ---------------- Title & Meta ---------------- */
+    .title-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .story-title {
+      margin: 0;
+      font-size: clamp(1.22rem, 5vw, 1.55rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(43, 45, 66, 0.08);
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 3px 0 rgba(43, 45, 66, 0.07);
+      white-space: nowrap;
+    }
+
+    .meta-chip--btn {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .meta-chip--btn:active { transform: translateY(2px); }
+
+    .tier-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tier-dot--easy { background: #28c76f; }
+    .tier-dot--medium { background: #ff9f1c; }
+    .tier-dot--hard { background: #9b5de5; }
+
+    /* ---------------- Main Play Area ---------------- */
+    .play-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .section-panel {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 12px 10px 10px;
+      box-shadow: 0 6px 18px rgba(43, 45, 66, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-panel--tray {
+      background: rgba(255, 255, 255, 0.56);
+      border-style: dashed;
+      border-color: rgba(43, 45, 66, 0.14);
+      box-shadow: none;
+    }
+
+    .panel-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .cards-grid {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* Slot & Card Sizing by Sequence Length */
+    .slot,
+    .tray-card {
+      position: relative;
+      appearance: none;
+      width: 96px;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .cards-grid--3 .slot,
+    .cards-grid--3 .tray-card {
+      width: min(30%, 126px);
+    }
+
+    .cards-grid--4 .slot,
+    .cards-grid--4 .tray-card {
+      width: min(22.5%, 112px);
+    }
+
+    .cards-grid--5 .slot,
+    .cards-grid--5 .tray-card {
+      width: min(29%, 102px);
+    }
+
+    @media (min-width: 520px) {
+      .cards-grid--5 .slot,
+      .cards-grid--5 .tray-card {
+        width: 96px;
+      }
+    }
+
+    .slot {
+      border: 3px dashed rgba(43, 45, 66, 0.22);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .slot-num {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--text-main);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .slot.is-filled {
+      border-style: solid;
+      border-color: #d6deeb;
+      background: #ffffff;
+      box-shadow: 0 5px 0 rgba(43, 45, 66, 0.1);
+    }
+
+    .slot.is-locked {
+      border-style: solid;
+      border-color: #28c76f;
+      background: #e9fbee;
+      box-shadow: 0 0 0 4px rgba(40, 199, 111, 0.28), 0 5px 0 #178a49;
+    }
+
+    .slot.is-locked .slot-num {
+      background: #28c76f;
+    }
+
+    .slot.is-storyboard {
+      transform: scale(1.1);
+      z-index: 6;
+      box-shadow: 0 0 0 5px rgba(255, 212, 59, 0.8), 0 8px 18px rgba(43, 45, 66, 0.2);
+    }
+
+    .slot.is-wrong {
+      border-color: #ff6b6b;
+      background: #fff0f3;
+      animation: softWobble 0.4s ease;
+    }
+
+    @keyframes softWobble {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px) rotate(-3deg); }
+      50% { transform: translateX(6px) rotate(3deg); }
+      75% { transform: translateX(-3px) rotate(-1deg); }
+    }
+
+    .tray-card {
+      border: 3px solid #e4e9f5;
+      background: #ffffff;
+      box-shadow: 0 6px 0 rgba(43, 45, 66, 0.1), 0 8px 14px rgba(43, 45, 66, 0.06);
+    }
+
+    .tray-card:active {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 2px 0 rgba(43, 45, 66, 0.1);
+    }
+
+    .tray-card.is-hint {
+      border-color: #ffd43b;
+      box-shadow: 0 0 0 5px rgba(255, 212, 59, 0.65), 0 6px 0 #c98600;
+      animation: hintPulse 0.9s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .sb-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    /* Win Status Banner */
+    .win-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #d3f9d8;
+      color: #176b2c;
+      border: 2px solid #51cf66;
+      font-size: 0.92rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 rgba(40, 199, 111, 0.25);
+      animation: popIn 0.25s cubic-bezier(0.25, 1.4, 0.5, 1);
+    }
+    .win-banner[hidden] { display: none !important; }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ---------------- Bottom Controls ---------------- */
+    .controls-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 10px;
+      border: 0;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .action-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .action-btn:active { transform: translateY(3px); }
+
+    .action-btn--hint {
+      background: linear-gradient(180deg, #ffd43b 0%, #ffad1f 100%);
+      color: #4a2d00;
+      box-shadow: 0 5px 0 #c97f00;
+    }
+    .action-btn--reset {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid rgba(43, 45, 66, 0.1);
+      box-shadow: 0 5px 0 rgba(43, 45, 66, 0.11);
+    }
+    .action-btn--next {
+      background: linear-gradient(180deg, #43d681 0%, #28c76f 100%);
+      color: #ffffff;
+      box-shadow: 0 5px 0 var(--green-dark);
+    }
+
+    /* ---------------- Story Picker Modal ---------------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 45, 66, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(100%, 360px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 20px 16px;
+      box-shadow: 0 12px 0 rgba(43, 45, 66, 0.14), 0 24px 48px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .picker-title { margin: 0; font-size: 1.25rem; font-weight: 900; }
+
+    .picker-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: #f1f4fa;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tier-section { display: flex; flex-direction: column; gap: 6px; }
+    .tier-heading {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .seq-chip {
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid rgba(43, 45, 66, 0.1);
+      background: #f8faff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 0 rgba(43, 45, 66, 0.08);
+    }
+
+    .seq-chip.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .seq-chip.is-solved {
+      background: #e6faee;
+      border-color: #28c76f;
+      color: #126b38;
+    }
+
+    .seq-star {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .modal-btn {
+      min-height: 42px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .modal-btn--shuffle {
+      background: #eef3ff;
+      color: #185fa5;
+      border: 2px solid #99c9ff;
+    }
+    .modal-btn--danger {
+      background: #fff0f3;
+      color: #a61e4d;
+      border: 2px solid #ffc2d1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="top-bar">
+      <a href="../index.html" id="btn-back-to-menu" class="pill-btn" aria-label="Back to Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>Back to Menu</span>
+      </a>
+
+      <button id="btn-mute" class="pill-btn" type="button" aria-pressed="false">
+        <svg id="mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span id="mute-label">Sound On</span>
+      </button>
+    </header>
+
+    <div class="title-block">
+      <h1 class="story-title" id="story-title">Seed to Flower</h1>
+      <div class="meta-strip">
+        <button id="btn-open-picker" class="meta-chip meta-chip--btn" type="button" aria-label="Choose story">
+          <span class="tier-dot tier-dot--easy" id="tier-dot"></span>
+          <span id="level-label">Story 1 · Easy</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="meta-chip" id="progress-chip">0 / 32</div>
+      </div>
+    </div>
+
+    <div class="play-area">
+      <div class="win-banner" id="win-banner" hidden>Awesome Story Order!</div>
+
+      <section class="section-panel" aria-label="Ordered slots">
+        <span class="panel-label">1 → Order the Story</span>
+        <div class="cards-grid cards-grid--3" id="slots-grid"></div>
+      </section>
+
+      <section class="section-panel section-panel--tray" aria-label="Picture cards">
+        <span class="panel-label">Tap a Picture</span>
+        <div class="cards-grid cards-grid--3" id="tray-grid"></div>
+      </section>
+    </div>
+
+    <div class="controls-bar">
+      <button id="btn-hint" class="action-btn action-btn--hint" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6"/><path d="M10 22h4"/>
+          <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+        <span>Hint</span>
+      </button>
+
+      <button id="btn-reset" class="action-btn action-btn--reset" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span>Reset</span>
+      </button>
+
+      <button id="btn-next" class="action-btn action-btn--next" type="button">
+        <span>Next</span>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6,4 20,12 6,20"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- Story Picker Modal -->
+  <div id="picker-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-card">
+      <div class="picker-header">
+        <h2 id="picker-title" class="picker-title">Stories (32)</h2>
+        <button id="btn-close-picker" class="picker-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="picker-content" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div class="modal-actions">
+        <button id="btn-shuffle" class="modal-btn modal-btn--shuffle" type="button">Shuffle</button>
+        <button id="btn-reset-progress" class="modal-btn modal-btn--danger" type="button">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./svg-scenes.js"></script>
+  <script src="./sequences.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const { renderScene } = window.SequenceSVG;
+      const { TIER_INFO, SEQUENCES } = window.SequenceData;
+
+      /* ---------------- iOS-Safe Web Audio ---------------- */
+      class SeqSound {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this._unlocked = false;
+        }
+        unlock() {
+          if (typeof navigator !== "undefined" && navigator.audioSession && navigator.audioSession.type !== "playback") {
+            try { navigator.audioSession.type = "playback"; } catch (_) {}
+          }
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && (this.ctx.state === "suspended" || this.ctx.state === "interrupted")) {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this._unlocked) {
+            this._unlocked = true;
+            try {
+              const buf = this.ctx.createBuffer(1, 1, 22050);
+              const src = this.ctx.createBufferSource();
+              src.buffer = buf;
+              src.connect(this.ctx.destination);
+              src.start(0);
+            } catch (_) {}
+          }
+        }
+        tone(f1, f2, dur, type = "sine", peak = 0.12) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        pop() { this.tone(360, 500, 0.08, "triangle", 0.11); }
+        back() { this.tone(320, 220, 0.07, "sine", 0.08); }
+        wobble() { this.tone(210, 155, 0.18, "sine", 0.1); }
+        stepTick(i) { this.tone(440 + i * 70, 460 + i * 70, 0.11, "triangle", 0.1); }
+        hint() {
+          this.tone(660, 880, 0.14, "sine", 0.1);
+          setTimeout(() => this.tone(880, 1080, 0.16, "sine", 0.09), 100);
+        }
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            setTimeout(() => this.tone(n, n, 0.25, "triangle", 0.13), i * 85);
+          });
+        }
+      }
+      const sound = new SeqSound();
+      ["touchstart", "pointerdown", "click"].forEach((evt) => {
+        document.addEventListener(evt, () => sound.unlock(), { capture: true, passive: true });
+      });
+
+      /* ---------------- Confetti ---------------- */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRaf = null;
+      function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+      resizeConfetti();
+      window.addEventListener("resize", resizeConfetti);
+
+      function launchConfetti() {
+        const colors = ["#ff7b54", "#ffd43b", "#28c76f", "#2b9cff", "#9b5de5", "#ff6b9c"];
+        confettiPieces = Array.from({ length: 75 }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * 120,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          size: 7 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          opacity: 1
+        }));
+        if (!confettiRaf) animateConfetti();
+      }
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = 0;
+        for (const p of confettiPieces) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          if (p.y > window.innerHeight * 0.72) p.opacity -= 0.025;
+          if (p.opacity > 0.02 && p.y < window.innerHeight + 30) {
+            active++;
+            confettiCtx.save();
+            confettiCtx.globalAlpha = Math.max(0, p.opacity);
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.rot);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            confettiCtx.restore();
+          }
+        }
+        if (active > 0) confettiRaf = requestAnimationFrame(animateConfetti);
+        else { confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiRaf = null; }
+      }
+      function stopConfetti() {
+        if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+        confettiPieces = [];
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      /* ---------------- State & Progress ---------------- */
+      const STORAGE_KEY = "sequenceBuilderSolved";
+      const solvedIds = new Set();
+      try {
+        JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").forEach((id) => solvedIds.add(id));
+      } catch (_) {}
+
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedIds])); } catch (_) {}
+      }
+
+      const els = {
+        storyTitle: document.getElementById("story-title"),
+        tierDot: document.getElementById("tier-dot"),
+        levelLabel: document.getElementById("level-label"),
+        progressChip: document.getElementById("progress-chip"),
+        winBanner: document.getElementById("win-banner"),
+        slotsGrid: document.getElementById("slots-grid"),
+        trayGrid: document.getElementById("tray-grid"),
+        btnHint: document.getElementById("btn-hint"),
+        btnReset: document.getElementById("btn-reset"),
+        btnNext: document.getElementById("btn-next"),
+        btnMute: document.getElementById("btn-mute"),
+        muteLabel: document.getElementById("mute-label"),
+        muteSvg: document.getElementById("mute-svg"),
+        btnBack: document.getElementById("btn-back-to-menu"),
+        btnOpenPicker: document.getElementById("btn-open-picker"),
+        btnClosePicker: document.getElementById("btn-close-picker"),
+        pickerOverlay: document.getElementById("picker-overlay"),
+        pickerContent: document.getElementById("picker-content"),
+        btnShuffle: document.getElementById("btn-shuffle"),
+        btnResetProgress: document.getElementById("btn-reset-progress")
+      };
+
+      let seqIdx = 0;
+      let seq = null;
+      let slots = [];       // array of stage numbers or null
+      let locked = [];      // array of booleans
+      let tray = [];        // shuffled remaining stage numbers
+      let hintStage = null;
+      let checking = false;
+      let won = false;
+
+      function shuffleNotSolved(stages) {
+        let out = stages.slice();
+        for (let tries = 0; tries < 20; tries++) {
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          const alreadySorted = out.every((val, i) => val === stages[i]);
+          if (!alreadySorted) break;
+        }
+        return out;
+      }
+
+      function updateMeta() {
+        const tierLabel = seq.tier.charAt(0).toUpperCase() + seq.tier.slice(1);
+        els.storyTitle.textContent = seq.title;
+        els.levelLabel.textContent = `Story ${seq.id} · ${tierLabel}`;
+        els.tierDot.className = `tier-dot tier-dot--${seq.tier}`;
+        els.progressChip.textContent = `${solvedIds.size} / ${SEQUENCES.length}`;
+      }
+
+      function renderCards(wrongIndices = new Set(), storyboardIdx = -1) {
+        const gridClass = `cards-grid cards-grid--${seq.count}`;
+        els.slotsGrid.className = gridClass;
+        els.trayGrid.className = gridClass;
+
+        els.slotsGrid.innerHTML = "";
+        for (let i = 0; i < seq.count; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "slot";
+          const st = slots[i];
+          if (st !== null) btn.classList.add("is-filled");
+          if (locked[i]) btn.classList.add("is-locked");
+          if (wrongIndices.has(i)) btn.classList.add("is-wrong");
+          if (storyboardIdx === i) btn.classList.add("is-storyboard");
+
+          btn.innerHTML = `<span class="slot-num">${i + 1}</span>` +
+            (st !== null ? renderScene(seq.scene, st, seq.count) : "");
+
+          btn.addEventListener("click", () => {
+            if (checking || won || locked[i] || slots[i] === null) return;
+            sound.back();
+            tray.push(slots[i]);
+            slots[i] = null;
+            hintStage = null;
+            renderCards();
+          });
+          els.slotsGrid.appendChild(btn);
+        }
+
+        els.trayGrid.innerHTML = "";
+        tray.forEach((st, tIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tray-card";
+          if (hintStage === st) btn.classList.add("is-hint");
+          btn.setAttribute("aria-label", `Picture card ${tIdx + 1}`);
+          btn.innerHTML = renderScene(seq.scene, st, seq.count);
+
+          btn.addEventListener("click", () => {
+            if (checking || won) return;
+            const openIdx = slots.indexOf(null);
+            if (openIdx === -1) return;
+            sound.pop();
+            slots[openIdx] = st;
+            tray.splice(tIdx, 1);
+            hintStage = null;
+            renderCards();
+
+            if (slots.every((x) => x !== null)) {
+              setTimeout(autoCheck, 240);
+            }
+          });
+          els.trayGrid.appendChild(btn);
+        });
+
+        updateMeta();
+      }
+
+      function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+      async function autoCheck() {
+        checking = true;
+        const wrongSet = new Set();
+        for (let i = 0; i < seq.count; i++) {
+          if (slots[i] === seq.stages[i]) {
+            locked[i] = true;
+          } else {
+            wrongSet.add(i);
+          }
+        }
+
+        if (wrongSet.size === 0) {
+          won = true;
+          solvedIds.add(seq.id);
+          saveProgress();
+          sound.win();
+          launchConfetti();
+          els.winBanner.hidden = false;
+          renderCards();
+
+          // Mini storyboard replay animation (1 -> 2 -> 3...)
+          for (let i = 0; i < seq.count; i++) {
+            sound.stepTick(i);
+            renderCards(new Set(), i);
+            await wait(340);
+          }
+          renderCards();
+          checking = false;
+        } else {
+          sound.wobble();
+          renderCards(wrongSet);
+          await wait(520);
+          for (const idx of wrongSet) {
+            if (slots[idx] !== null) {
+              tray.push(slots[idx]);
+              slots[idx] = null;
+            }
+          }
+          renderCards();
+          checking = false;
+        }
+      }
+
+      function loadSequence(idx) {
+        stopConfetti();
+        seqIdx = (idx + SEQUENCES.length) % SEQUENCES.length;
+        seq = SEQUENCES[seqIdx];
+        slots = Array(seq.count).fill(null);
+        locked = Array(seq.count).fill(false);
+        tray = shuffleNotSolved(seq.stages);
+        hintStage = null;
+        checking = false;
+        won = false;
+        els.winBanner.hidden = true;
+        renderCards();
+      }
+
+      /* ---------------- Controls ---------------- */
+      els.btnHint.addEventListener("click", () => {
+        if (checking || won) return;
+        const openIdx = slots.indexOf(null);
+        if (openIdx === -1) return;
+        hintStage = seq.stages[openIdx];
+        sound.hint();
+        renderCards();
+      });
+
+      els.btnReset.addEventListener("click", () => {
+        if (checking) return;
+        sound.back();
+        loadSequence(seqIdx);
+      });
+
+      els.btnNext.addEventListener("click", () => {
+        if (checking) return;
+        sound.pop();
+        loadSequence(seqIdx + 1);
+      });
+
+      els.btnMute.addEventListener("click", () => {
+        sound.muted = !sound.muted;
+        els.btnMute.classList.toggle("is-muted", sound.muted);
+        els.btnMute.setAttribute("aria-pressed", String(sound.muted));
+        els.muteLabel.textContent = sound.muted ? "Muted" : "Sound On";
+        els.muteSvg.innerHTML = sound.muted
+          ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`
+          : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`;
+      });
+
+      function renderPicker() {
+        els.pickerContent.innerHTML = TIER_INFO.map((t) => {
+          const list = SEQUENCES.filter((s) => s.tier === t.id);
+          const done = list.filter((s) => solvedIds.has(s.id)).length;
+          return `
+            <div class="tier-section">
+              <div class="tier-heading">
+                <span class="tier-dot" style="background:${t.color}"></span>
+                <span>${t.label} · ${t.cards} Cards (${done}/${list.length})</span>
+              </div>
+              <div class="picker-grid">
+                ${list.map((s) => {
+                  const idx = s.id - 1;
+                  const cls = [
+                    "seq-chip",
+                    idx === seqIdx ? "is-active" : "",
+                    solvedIds.has(s.id) ? "is-solved" : ""
+                  ].join(" ");
+                  const star = solvedIds.has(s.id)
+                    ? `<svg class="seq-star" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.5 9,9" fill="#FFC928" stroke="#C48B00" stroke-width="1.5"/></svg>`
+                    : "";
+                  return `<button type="button" class="${cls}" data-idx="${idx}" title="${s.title}">${s.id}${star}</button>`;
+                }).join("")}
+              </div>
+            </div>`;
+        }).join("");
+
+        els.pickerContent.querySelectorAll(".seq-chip").forEach((b) => {
+          b.addEventListener("click", () => {
+            sound.pop();
+            els.pickerOverlay.classList.remove("is-visible");
+            loadSequence(Number(b.dataset.idx));
+          });
+        });
+      }
+
+      els.btnOpenPicker.addEventListener("click", () => {
+        sound.pop();
+        renderPicker();
+        els.pickerOverlay.classList.add("is-visible");
+      });
+      els.btnClosePicker.addEventListener("click", () => els.pickerOverlay.classList.remove("is-visible"));
+      els.pickerOverlay.addEventListener("click", (e) => {
+        if (e.target === els.pickerOverlay) els.pickerOverlay.classList.remove("is-visible");
+      });
+
+      els.btnShuffle.addEventListener("click", () => {
+        sound.pop();
+        els.pickerOverlay.classList.remove("is-visible");
+        const unsolved = SEQUENCES.map((s, i) => ({ s, i })).filter((x) => !solvedIds.has(x.s.id));
+        const pool = unsolved.length > 0 ? unsolved : SEQUENCES.map((s, i) => ({ s, i }));
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        loadSequence(pick.i);
+      });
+
+      els.btnResetProgress.addEventListener("click", () => {
+        if (!window.confirm("Reset all saved Sequence Builder stars?")) return;
+        solvedIds.clear();
+        saveProgress();
+        renderPicker();
+        updateMeta();
+      });
+
+      els.btnBack.addEventListener("click", (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage("sequence-builder:back-to-menu", "*");
+        }
+      });
+
+      const firstUnsolved = SEQUENCES.findIndex((s) => !solvedIds.has(s.id));
+      loadSequence(firstUnsolved >= 0 ? firstUnsolved : 0);
+    })();
+  </script>
+</body>
+</html>
