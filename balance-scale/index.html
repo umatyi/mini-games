@@ -254,18 +254,18 @@
       height: 0;
       border-left: 26px solid transparent;
       border-right: 26px solid transparent;
-      border-bottom: 92px solid #a86f38;
+      border-bottom: 102px solid #a86f38;
       filter: drop-shadow(0 4px 0 rgba(0,0,0,0.12));
     }
 
     /* Rotating Beam with spring physics! */
     .beam-wrap {
       position: absolute;
-      bottom: 98px;
+      bottom: 108px;
       left: 50%;
-      width: 72%;
+      width: 66%;
       height: 16px;
-      margin-left: -36%;
+      margin-left: -33%;
       transform-origin: center center;
       transform: rotate(var(--tilt));
       transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -310,14 +310,14 @@
       height: 0;
       z-index: 4;
     }
-    .pan-anchor--left { left: 12px; }
-    .pan-anchor--right { right: 12px; }
+    .pan-anchor--left { left: 10px; }
+    .pan-anchor--right { right: 10px; }
 
     .pan-leveler {
       position: absolute;
       top: 0;
-      left: -56px;
-      width: 112px;
+      left: -66px;
+      width: 132px;
       transform-origin: center 0;
       transform: rotate(calc(var(--tilt) * -1));
       transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -327,8 +327,8 @@
     }
 
     .pan-strings {
-      width: 84px;
-      height: 46px;
+      width: 102px;
+      height: 54px;
       position: relative;
       pointer-events: none;
     }
@@ -341,16 +341,16 @@
 
     .pan-items {
       position: absolute;
-      bottom: 13px;
+      bottom: 15px;
       left: 50%;
       transform: translateX(-50%);
-      width: 104px;
+      width: 122px;
       display: flex;
       flex-wrap: wrap-reverse;
       align-items: flex-end;
       justify-content: center;
-      gap: 2px;
-      min-height: 36px;
+      gap: 3px;
+      min-height: 44px;
       z-index: 5;
     }
 
@@ -360,8 +360,9 @@
       border: 0;
       padding: 0;
       margin: 0;
-      width: 32px;
-      height: 32px;
+      width: var(--item-sz, 34px);
+      height: var(--item-sz, 34px);
+      flex-shrink: 0;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -376,16 +377,16 @@
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
     }
 
     .pan-tray {
-      width: 108px;
-      height: 14px;
-      border-radius: 4px 4px 16px 16px;
-      background: linear-gradient(180deg, #fff5df 0%, var(--pan) 55%, var(--pan-edge) 100%);
-      border: 2.5px solid #875424;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+      width: 124px;
+      height: 16px;
+      border-radius: 5px 5px 18px 18px;
+      background: linear-gradient(180deg, #fff8e7 0%, var(--pan) 52%, var(--pan-edge) 100%);
+      border: 2.5px solid #7c4c1f;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 4px 8px rgba(0, 0, 0, 0.16);
       position: relative;
     }
 
@@ -996,25 +997,47 @@
         els.ruleCard.innerHTML = `<span>Rule:</span>${leftHtml}<span>=</span>${rightHtml}`;
       }
 
+      function getPanSizePx(id) {
+        if (id.startsWith("mystery_")) return 38;
+        const w = getWeight(id);
+        if (w <= 1) return 24;
+        if (w === 2) return 31;
+        if (w === 3) return 37;
+        if (w === 4) return 43;
+        return 49;
+      }
+
+      function getTraySizePx(id) {
+        if (id.startsWith("mystery_")) return 42;
+        const w = getWeight(id);
+        if (w <= 1) return 28;
+        if (w === 2) return 36;
+        if (w === 3) return 42;
+        if (w === 4) return 48;
+        return 54;
+      }
+
       function render() {
         els.levelTitle.textContent = level.title;
         const tierCap = level.tier.charAt(0).toUpperCase() + level.tier.slice(1);
         els.levelLabel.textContent = `Lv ${level.id} · ${tierCap}`;
         els.tierDot.className = `tier-dot tier-dot--${level.tier}`;
 
-        // Left pan (fixed target)
+        // Left pan (fixed target — physically scaled by weight!)
         els.leftPanItems.innerHTML = level.left
-          .map((id) => `<span class="pan-item-btn pan-item-btn--locked">${renderItem(id, { showWeight: showWeights })}</span>`)
+          .map((id) => `<span class="pan-item-btn pan-item-btn--locked" style="--item-sz:${getPanSizePx(id)}px">${renderItem(id, { showWeight: showWeights })}</span>`)
           .join("");
 
-        // Right pan (player items — tap to remove!)
+        // Right pan (player items — physically scaled by weight, tap to remove!)
         els.rightPanItems.innerHTML = "";
         placedIndices.forEach((trayIdx, pos) => {
+          const id = level.tray[trayIdx];
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pan-item-btn";
+          btn.style.setProperty("--item-sz", `${getPanSizePx(id)}px`);
           btn.setAttribute("aria-label", "Remove item from scale");
-          btn.innerHTML = renderItem(level.tray[trayIdx], { showWeight: showWeights });
+          btn.innerHTML = renderItem(id, { showWeight: showWeights });
           btn.addEventListener("click", () => {
             sound.remove();
             placedIndices.splice(pos, 1);
@@ -1025,7 +1048,7 @@
           els.rightPanItems.appendChild(btn);
         });
 
-        // Tray
+        // Tray (scaled inside button so heavier items clearly look bigger!)
         const usedSet = new Set(placedIndices);
         els.trayGrid.innerHTML = "";
         level.tray.forEach((id, idx) => {
@@ -1037,7 +1060,8 @@
             btn.disabled = true;
           }
           if (hintTrayIdx === idx) btn.classList.add("is-hint");
-          btn.innerHTML = renderItem(id, { showWeight: showWeights });
+          const ts = getTraySizePx(id);
+          btn.innerHTML = `<span style="width:${ts}px;height:${ts}px;display:grid;place-items:center;">${renderItem(id, { showWeight: showWeights })}</span>`;
           btn.setAttribute("aria-label", `Add ${id}`);
           btn.addEventListener("click", () => {
             if (usedSet.has(idx)) return;
