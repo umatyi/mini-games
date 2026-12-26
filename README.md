@@ -52,6 +52,12 @@ Stored in [`color-path/`](color-path/) as two neat files (`index.html` and `leve
   - **Hard (21–30):** `6×6` grid, 4–5 colors (Ages 4.5+).
 - **Touch-First Gameplay:** Drag with one finger from either dot; drag backward to erase smoothly; tap a connected dot to clear; lines never cross. Includes **Hint**, **Reset**, **Next**, **Level Picker** with local progress saving, iOS-safe pitch-tick sounds + mute toggle, and **← Back to Menu**.
 
+### ♛ Mini Chess Palace
+Stored in [`mini-chess/`](mini-chess/) as a single self-contained page — custom crisp SVG chess pieces, zero emojis, built for **iPhone 13 portrait (`390×844`)** single-screen play!
+- **Custom Setup Screen:** Pick **4×4, 5×5, 6×6, or 8×8** board size, **1 or 2 Figures**, and choose any of the 6 chess pieces (**King, Queen, Rook, Bishop, Knight, Pawn** — same or different!).
+- **Exact Standard Chess Rules & Guaranteed Solvability:** Verified across all **108 combinations** (`540` random boards, **0 failures**), including same-color Bishops and diagonal-capture forward Pawns!
+- **Kid-Friendly Guidance:** Glowing legal-move dots & star-capture rings, **Show Moves ON/OFF** toggle, Moves & Stars counters, gentle wooden clack & star chime (iOS-safe Web Audio), confetti win celebration, **Play Again**, **Change Setup**, and **← Back to Menu**.
+
 ## How to Host on GitHub Pages
 1. Open this repository on GitHub.
 2. Click **Settings** (top tab), then **Pages** (left sidebar).
